@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "WaitWhat · 更好的插嘴",
+  "version": "0.1.0",
+  "description": "在 ChatGPT 回答中选中文字，原地追问。当前使用本地模拟回答。",
+  "content_scripts": [{
+    "matches": ["https://chatgpt.com/*"],
+    "js": ["mock.js", "content.js"]
+  }]
+}

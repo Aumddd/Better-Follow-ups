@@ -1,0 +1,75 @@
+import {chromium} from 'playwright'
+import {resolve} from 'node:path'
+import assert from 'node:assert/strict'
+
+const dir = resolve('src')
+const context = await chromium.launchPersistentContext('', {
+  channel:'chromium', headless:!process.env.SHOW,
+  args:['--disable-extensions-except='+dir, '--load-extension='+dir]
+})
+const page = context.pages()[0]
+const errors = []
+page.on('pageerror', e => errors.push(e.message))
+page.setDefaultTimeout(3500)
+const panel = page.locator('waitwhat-panel')
+const select = async selector => {
+  const rect = await page.locator(selector).boundingBox()
+  await page.mouse.move(rect.x+1,rect.y+8)
+  await page.mouse.down()
+  await page.mouse.move(rect.x+rect.width-1,rect.y+8,{steps:8})
+  await page.mouse.up()
+}
+try {
+  await page.route('**/*', route => route.fulfill({contentType:'text/html',body:`
+    <!doctype html><html lang="zh"><meta charset="utf-8"><style>body{font:18px/2 system-ui;margin:0 auto;width:80%}
+    main{height:100vh;overflow:auto}article{padding:1000px 0}</style>
+    <main><article><div data-message-author-role="user"><span>自己的问题</span></div>
+    <div data-message-author-role="assistant">联邦学习中，我们使用<b>梯度下降</b>进行优化。</div>
+    <textarea>未发送的草稿</textarea></article></main></html>`}))
+  await page.goto('https://chatgpt.com/c/test')
+  await page.locator('main').evaluate(el=>el.scrollTop=830)
+  await select('span')
+  await page.waitForTimeout(180)
+  assert.equal(await panel.count(),0)
+  const open = async () => {
+    await select('b')
+    await panel.locator('#ask').click()
+    assert.equal(await panel.locator('blockquote').innerText(),'梯度下降')
+  }
+  const input = panel.locator('textarea')
+  await open()
+  await input.fill('什么意思？')
+  await input.press('Enter')
+  await panel.locator('.assistant').waitFor()
+  assert.match(await panel.locator('.assistant').innerText(),/联邦学习/)
+  await input.fill('举例')
+  await panel.locator('#send').click()
+  await panel.locator('.assistant').nth(1).waitFor()
+  assert.match(await panel.locator('.assistant').last().innerText(),/下山/)
+  await panel.locator('#close').click()
+  assert.equal(await panel.count(),0)
+  assert.equal(await page.locator('main').evaluate(el=>el.scrollTop),830)
+  assert.equal(await page.locator('main textarea').inputValue(),'未发送的草稿')
+  console.log('PASS selection, context, follow-up, close, scroll and draft')
+  await page.setViewportSize({width:360,height:580})
+  await page.evaluate(()=>document.documentElement.classList.add('dark'))
+  await open()
+  await input.fill('取消本轮')
+  await input.press('Enter')
+  await input.press('Escape')
+  await open()
+  await input.fill('<img src=x>')
+  await input.press('Shift+Enter')
+  assert.equal(await panel.locator('p').count(),0)
+  await input.press('Enter')
+  await panel.locator('.assistant').waitFor()
+  assert.equal(await panel.locator('img').count(),0)
+  const box = await panel.locator('section.dark').boundingBox()
+  const word = await page.locator("b").boundingBox()
+  assert.ok(box.y >= word.y + word.height || box.y + box.height <= word.y)
+  assert.ok(box.x>=0 && box.x+box.width<=360 && box.y>=0 && box.y+box.height<=580)
+  await page.evaluate(()=>history.pushState({},'', '/c/other'))
+  await panel.waitFor({state:'detached'})
+  assert.deepEqual(errors,[])
+  console.log('PASS narrow dark view, cancellation, reopen, plain text, navigation')
+} finally { await context.close() }
