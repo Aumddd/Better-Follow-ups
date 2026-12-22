@@ -70,6 +70,54 @@ try {
   assert.ok(box.x>=0 && box.x+box.width<=360 && box.y>=0 && box.y+box.height<=580)
   await page.evaluate(()=>history.pushState({},'', '/c/other'))
   await panel.waitFor({state:'detached'})
+  // Some signed-in layouts only expose speaker headings.
+  await page.locator('article').evaluate(el => {
+    el.innerHTML = '<h5>你说：</h5><div><span>梯度下降</span></div>' +
+      '<h6>ChatGPT 说：</h6><div><p><b>梯度下降</b>（Gradient Descent）</p></div>'
+    el.querySelectorAll('h5,h6,p').forEach(e => e.style.margin = '0')
+    el.parentElement.scrollTop = 950
+  })
+  await select('span')
+  await page.waitForTimeout(180)
+  assert.equal(await panel.count(),0)
+  await open()
+  await panel.locator('#close').click()
+  console.log('PASS heading-only assistant and user turns')
+  await page.locator('article').evaluate(el => {
+    el.innerHTML = '<div><h4>你说：</h4></div><p><span>自己的问题</span></p>' +
+      '<div><h4>ChatGPT 说：</h4></div><div></div><div><p><b>梯度下降</b>（Gradient Descent）</p></div>'
+    el.querySelectorAll('h4,p').forEach(e => e.style.margin = '0')
+  })
+  await select('span')
+  await page.waitForTimeout(350)
+  assert.equal(await panel.count(),0)
+  await open()
+  await panel.locator('#close').click()
+  await page.locator('article').evaluate(el => {
+    el.innerHTML = '<p><b>梯度下降</b>（Gradient Descent）</p>'
+  })
+  await select('b')
+  await panel.locator('#ask').waitFor()
+  await page.evaluate(()=> {
+    const ask = document.createElement('button')
+    ask.textContent = '询问 ChatGPT'
+    ask.style.cssText='position:fixed;top:10px'
+    document.body.append(ask)
+  })
+  await page.locator('main').evaluate(el => el.scrollTop += 2)
+  await page.waitForTimeout(150)
+  await panel.locator('#ask').click()
+  assert.equal(await panel.locator('blockquote').innerText(),'梯度下降')
+  await panel.locator('#close').click()
+  for (const outer of ['<div contenteditable="true">', '<nav>', '<div data-user-message-bubble>']) {
+    await page.locator('article').evaluate((el, tag) => {
+      el.innerHTML = tag + '<b>梯度下降</b>'
+    }, outer)
+    await select('b')
+    await page.waitForTimeout(160)
+    assert.equal(await panel.count(),0)
+  }
+  console.log('PASS wrapped headings, plain prose, scroll, native menu and excluded areas')
   assert.deepEqual(errors,[])
   console.log('PASS narrow dark view, cancellation, reopen, plain text, navigation')
 } finally { await context.close() }

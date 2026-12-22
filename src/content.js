@@ -88,21 +88,47 @@
     host.remove()
   }
 
+  const excluded = 'button,textarea,input,nav,aside,header,footer,[role="textbox"],[role="navigation"],[data-user-message-bubble],[data-user-message-copy],[data-message-role="user"],[data-message-author-role="user"],[data-turn="user"]'
+  const labels = 'h1,h2,h3,h4,h5,h6,[role="heading"]'
+  function answerFor(element) {
+    if (!element || element.isContentEditable || element.closest(excluded)) return null
+    const turn = element.closest(assistant + ',[data-turn="assistant"]')
+    if (turn) return turn
+
+    const scope = element.closest('article,[data-testid^="conversation-turn"],main,[role=main]')
+    if (!scope && !location.pathname.includes('/c/')) return null
+    // Resolve the closest speaker label, including level-four and wrapped headings.
+    for (let body = element; body && body !== (scope || document.body); body = body.parentElement) {
+      for (let prev = body.previousElementSibling; prev; prev = prev.previousElementSibling) {
+        const headings = prev.matches(labels) ? [prev] : prev.querySelectorAll(labels)
+        for (let i = headings.length - 1; i >= 0; i--) {
+          const h = headings[i]
+          const name = (h.getAttribute('aria-label') || h.textContent).trim()
+          if (/^(?:你说|You said|You)\s*[:：]?$/i.test(name)) return null
+          if (/^ChatGPT\s*(?:说|said|says)?\s*[:：]?$/i.test(name)) return body
+        }
+      }
+    }
+    // Unknown markup: restrict context to the selected prose block.
+    return element.closest('.markdown,[data-assistant-markdown],p,li,pre,blockquote,td') || element
+  }
+
+  let releasePoint
   function inspect() {
     if (branch || dragging) return
     close()
     const sel = getSelection()
-    if (!sel.rangeCount || sel.isCollapsed) return
-    const range = sel.getRangeAt(0)
+    if (!sel?.rangeCount || sel.isCollapsed) return
+    const quote = sel.toString().trim()
+    if (!quote) return
+    const range = sel.getRangeAt(0).cloneRange()
     const parent = node => node.nodeType === 1 ? node : node.parentElement
     const start = parent(range.startContainer)
-    const message = start?.closest(assistant)
-    if (!message || message !== parent(range.endContainer)?.closest(assistant) ||
-        start.closest('button,textarea,input,[contenteditable=true]')) return
-    const quote = sel.toString().trim()
-    const rects = Array.from(range.getClientRects()).filter(r => r.width && r.height)
-    anchor = rects.at(-1)
-    if (!quote || !anchor || anchor.bottom < 0 || anchor.top > innerHeight) return
+    const message = answerFor(start)
+    if (!message || message !== answerFor(parent(range.endContainer))) return
+    const rects = Array.from(range.getClientRects()).filter(r => r.width && r.height && r.bottom > 0 && r.top < innerHeight)
+    anchor = rects.at(-1) || releasePoint
+    if (!anchor) return
     const html = document.documentElement
     const dark = html.classList.contains('dark') || getComputedStyle(html).colorScheme === 'dark'
     for (const el of [ask, panel]) el.classList.toggle('dark', dark)
@@ -168,13 +194,19 @@
   }
   document.addEventListener('pointerdown', event => {
     if (event.target === host) return
+    releasePoint = null
     dragging = true
     if (!branch) close()
   }, true)
-  document.addEventListener('pointerup', () => { dragging = false; schedule() }, true)
+  window.addEventListener('pointerup', event => {
+    if (event.target === host) return
+    dragging = false
+    releasePoint = new DOMRect(event.clientX, event.clientY, 0, 1)
+    schedule()
+  }, true)
   document.addEventListener('pointercancel', () => { dragging = false }, true)
-  document.addEventListener('selectionchange', schedule)
-  document.addEventListener('scroll', () => { if (!branch && !ask.hidden) close() }, true)
+  document.addEventListener('selectionchange', schedule, true)
+  document.addEventListener('scroll', () => { if (!branch && !ask.hidden) schedule() }, true)
   window.addEventListener('resize', place)
   new ResizeObserver(place).observe(panel)
   window.addEventListener('pagehide', close)
