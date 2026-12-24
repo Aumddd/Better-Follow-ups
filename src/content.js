@@ -53,8 +53,12 @@
       :is(.assistant,.partial) table { color:inherit; border-collapse:collapse; font-size:13px; min-width:100%; overflow-wrap:normal }
       :is(.assistant,.partial) :is(td,th) { padding:5px 8px; border:1px solid var(--line); white-space:nowrap }
       :is(.assistant,.partial) th { background:var(--soft) }
-      :is(.assistant,.partial) .katex { font-size:1.12em; display:inline-block; max-width:100%; overflow-x:auto; vertical-align:middle }
-      :is(.assistant,.partial) .katex:has(math[display="block"]) { display:block; padding:5px 0 }
+      /* Allow MathML overhang without adding a vertical scrollbar or widening line spacing. */
+      :is(.assistant,.partial) .katex {
+        font-size:1.12em; display:inline-block; max-width:100%; vertical-align:middle;
+        overflow-x:auto; overflow-y:hidden; padding-block:.7em; margin-block:-.55em
+      }
+      :is(.assistant,.partial) .katex:has(math[display="block"]) { display:block; margin-block:-.35em }
       :is(.assistant,.partial) math[display="block"] { margin:0 auto; width:max-content }
       :is(.assistant,.partial) math { font-family:math; min-width:max-content }
       :is(.assistant,.partial) > :first-child { margin-top:0 }

@@ -127,6 +127,8 @@ try {
   const rich = [
     '## 参数更新', '**目标**是让损失 $x^2$ 变小。\n第 1 次预测为 \\(y_1\\) 。','',
     '$$w_{t+1}=w_t-\\eta \\frac{\\partial L}{\\partial w}$$','',
+    '$$\\theta \\leftarrow \\theta - \\eta \\nabla_{\\theta} L$$','',
+    '$$'+ 'x_i+'.repeat(35)+'1$$','',
     '- 学习率决定步幅','- 使用 `step()`','',
     '> 先试一小步。','','| 参数 | 解释 |','| --- | --- |','| w | 当前权重 |','',
     '```js','const s = "$not_math$" // '+ 'x'.repeat(100),'```','',
@@ -143,7 +145,7 @@ try {
   for (const selector of ['h2','strong','pre code','blockquote','mfrac','msup','msub']) {
     assert.ok(await formatted.locator(selector).count(),selector)
   }
-  assert.equal(await formatted.locator('math').count(),4)
+  assert.equal(await formatted.locator('math').count(),6)
   assert.equal(await formatted.locator('img,script,pre math').count(),0)
   assert.equal(await formatted.locator('a').count(),1)
   assert.equal(await formatted.locator('a').getAttribute('rel'),'noopener noreferrer')
@@ -158,6 +160,18 @@ try {
   assert.ok(await ui.locator('#log').evaluate(el=>el.scrollWidth<=el.clientWidth))
   assert.ok(await formatted.locator('table').evaluate(el=>getComputedStyle(el).color === getComputedStyle(el.closest('.assistant')).color))
   assert.ok(await formatted.evaluate(el=>Math.abs(el.getBoundingClientRect().top-el.parentElement.getBoundingClientRect().top)<2))
+  const formulas = formatted.locator('.katex')
+  assert.equal(await formulas.count(),6)
+  assert.ok(await formulas.evaluateAll(nodes=>nodes.every(el=>
+    getComputedStyle(el).overflowY === 'hidden' && el.scrollHeight === el.clientHeight
+  )), 'inline and display math fit vertically')
+  assert.ok(await formulas.nth(3).evaluate(el=>el.scrollWidth === el.clientWidth))
+  assert.ok(await formulas.nth(4).evaluate(el=>{
+    el.scrollLeft = 100
+    const moved = el.scrollLeft > 0
+    el.scrollLeft = 0
+    return moved
+  }), 'wide math scrolls horizontally')
   await ui.locator('section.dark').screenshot({path:'test-results/rich.png'})
   console.log('PASS Markdown, math, literal code, links, isolated scrolling and reopen')
   await worker.evaluate(()=>{
