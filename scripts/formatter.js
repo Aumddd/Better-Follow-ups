@@ -37,6 +37,25 @@ function createParser() {
   md.renderer.rules.table_open = () => '<div class="table-scroll"><table>'
   md.renderer.rules.table_close = () => '</table></div>'
 
+  // Allow both directions at Han/punctuation boundaries so ** can wrap
+  // quotes in 区分**“甲”**和乙 or end before a note in **重点**（注）.
+  md.inline.ruler.before('emphasis','han_strong',(state,silent)=>{
+    const {src,pos,posMax} = state
+    if (silent || !src.startsWith('**',pos) || pos+2 >= posMax || src[pos+2] === '*') return false
+    const before = src[pos-1] || ''
+    const after = src[pos+2]
+    const open = /\p{Script=Han}/u.test(before) && /[“‘「『《〈【（(\[]/.test(after)
+    const close = /[”’」』》〉】）)\]，。！？：；、]/.test(before) && /\p{Script=Han}/u.test(after)
+    if (!open && !close) return false
+    // Leave pairing, nesting and incomplete streaming fragments to markdown-it.
+    for (let i=0;i<2;i++) {
+      state.push('text','',0).content = '*'
+      state.delimiters.push({marker:42,length:2,token:state.tokens.length-1,end:-1,open:true,close:true})
+    }
+    state.pos += 2
+    return true
+  })
+
   // Parse before Markdown escapes. Backtick spans and fenced code stay literal.
   md.inline.ruler.before('escape','formula',(state,silent)=>{
     const {src,pos,posMax} = state

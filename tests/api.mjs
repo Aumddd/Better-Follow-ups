@@ -189,6 +189,8 @@ try {
     globalThis.fetch=async ()=>new Response(new ReadableStream({start(controller){
       const send=text=>controller.enqueue(new TextEncoder().encode(
         'data: '+JSON.stringify({choices:[{delta:{content:text}}]})+'\n\n'))
+      send('这句话的核心是区分**“算梯度”和“用梯度更新参数”*')
+      send('*这两件事：\n\n- **反向传播（Backpropagation）**：算梯度\n- 用**「梯度下降」**更新参数\n\n')
       send('按 $\\\\the')
       send('ta \\\\leftarrow \\\\theta - \\\\eta \\\\nabla J(\\\\theta)$ 更新参数')
       globalThis.finishStream=()=>{
@@ -200,9 +202,32 @@ try {
   await ask('流式公式')
   const symbols = 'semantics > :first-child'
   assert.equal(await ui.locator('.partial').locator(symbols).textContent(),'θ←θ−η∇J(θ)')
+  const bold = ['“算梯度”和“用梯度更新参数”','反向传播（Backpropagation）','「梯度下降」']
+  assert.deepEqual(await ui.locator('.partial strong').allTextContents(),bold)
   await worker.evaluate(()=>finishStream())
   await ui.locator('.partial').waitFor({state:'detached'})
   assert.equal(await formatted.locator(symbols).textContent(),'θ←θ−η∇J(θ)')
+  assert.deepEqual(await formatted.locator('strong').allTextContents(),bold)
+  assert.equal(await formatted.locator('p').first().textContent(),'这句话的核心是区分“算梯度”和“用梯度更新参数”这两件事：')
+  await ui.locator('section.dark').screenshot({path:'test-results/strong.png'})
+  await worker.evaluate(()=>{
+    const content = [
+      '这是**重点**（注），**仍然加粗**文字。',
+      '看**（括号）**和**《书名》**这两处。',
+      '行内 `区分**“原样”**这两件事`',
+      '~~~','区分**“代码”**这两件事','~~~',
+      '保留\\*\\*“转义”\\*\\*文字','未配对**“保留”'
+    ].join('\n')
+    globalThis.fetch=async ()=>Response.json({choices:[{message:{content}}]})
+  })
+  await ask('标点和代码')
+  await formatted.locator('pre').waitFor()
+  assert.deepEqual(await formatted.locator('strong').allTextContents(),['重点','仍然加粗','（括号）','《书名》'])
+  assert.match(await formatted.innerText(),/区分\*\*“原样”\*\*这两件事/)
+  assert.match(await formatted.innerText(),/区分\*\*“代码”\*\*这两件事/)
+  assert.match(await formatted.innerText(),/保留\*\*“转义”\*\*文字/)
+  assert.match(await formatted.innerText(),/未配对\*\*“保留”/)
+  console.log('PASS Chinese quoted emphasis across stream chunks')
   console.log('PASS streamed math commands, variable names and matrix rows')
   await worker.evaluate(()=>{
     globalThis.fetch=async ()=>new Response('data: {"choices":[{"delta":{"content":"半截"}}]}\n\n',
