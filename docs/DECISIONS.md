@@ -6,3 +6,13 @@
 - 试用选区附近固定浮窗，避免重新排版。浮窗可能覆盖下文，保留更换布局的空间。
 - [OpenAI 的订阅和 API 分开计费](https://help.openai.com/en/articles/9039756-managing-billing-for-chatgpt-and-the-api-platform)，不能预设 Plus 提供通用额度。[官方建议](https://help.openai.com/en/articles/5112595-best-practices-for-api-key-safety)避免在浏览器分发密钥。未确认可直接复用网页订阅的正式接口。本版使用本地预设，零模型开销。
 - [Chrome Prompt API](https://developer.chrome.com/docs/ai/prompt-api) 可作为端侧候选，能减少选文外发，但需下载模型且受磁盘空间、硬件和语言支持限制。需实测中文、可用率和延迟。云端 API 则需确定计费承担方、密钥托管和选文发送同意机制。暂未接入任何一种，也没有使用 DeepSeek 密钥。
+
+## v0.3.0 前期验证 · ChatGPT 订阅授权
+
+先前关于订阅与常规 API 计费分开的结论仍成立。另有 [Sign in with ChatGPT](https://developers.openai.com/siwc/quickstart) 允许符合条件的客户端在用户授权后使用订阅额度。授权不提供对原会话的访问。当前私有项目的发布资格尚未确认。
+
+- [公开动态注册流程](https://developers.openai.com/siwc/token-sharing-open-source/sign-in) 要求在发起授权前监听 HTTP 127.0.0.1 回调，端口可变。不能直接填 Chrome 的 HTTPS 地址。[远程 VM 指南](https://developers.openai.com/siwc/token-sharing-open-source/self-hosted-vms) 也要求先在浏览器所在设备完成授权。
+- [Chrome Identity](https://developer.chrome.com/docs/extensions/reference/api/identity) 使用扩展专属 chromiumapp.org 回调。[Direct Sockets](https://developer.chrome.com/docs/iwa/direct-sockets) 限于隔离式 Web 应用。普通 MV3 扩展没有对应的 HTTP 监听能力。
+- 运行 `node tests/plan-auth.mjs`。测试用临时身份扩展和本机 HTTP 服务器模拟两种重定向。Chrome for Testing 161 标准回调成功，回环请求到达本机服务器，扩展没有收到成功结果。未登录 OpenAI、未发送对话、未验证真实推理。此测试只覆盖授权交接，不证明所有其他方案都不可行。
+
+决定暂不把此流程加入发布包。优先确认 OpenAI 是否接受扩展 HTTPS 回调或提供适用的设备授权。若坚持只装扩展，可评估开发者托管模型服务，须另议成本和选文外发。若坚持复用订阅，可评估带本机组件的个人版。未经同意不增加联网行为。
