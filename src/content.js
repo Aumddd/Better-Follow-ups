@@ -27,6 +27,8 @@
       #close { margin-left:auto }
       blockquote { margin:8px 5px 12px; padding-left:10px; color:var(--sub); border-left:3px solid var(--line);
         overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:none }
+      #quick { display:flex; gap:8px; margin:0 4px 12px; flex:none }
+      #quick button { border:1px solid var(--line); width:auto; padding:0 12px; font-size:13px }
       #log { overflow:auto; overscroll-behavior:contain; scrollbar-width:thin }
       p { white-space:pre-wrap; overflow-wrap:anywhere; margin:0 5px 14px }
       .user { margin-left:auto; background:var(--soft); padding:7px 12px; border-radius:16px;
@@ -42,9 +44,10 @@
     <button id="ask" hidden><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 1-11 7.5L4 20l1.4-4.7A8 8 0 1 1 20 11Z"/></svg>追问</button>
     <section role="dialog" aria-label="支线追问" hidden>
       <header><strong>追问</strong><small>模拟回答</small>
-        <button id="close" aria-label="关闭追问"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        <button id="close" aria-label="收起追问" title="收起追问"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </header>
       <blockquote></blockquote>
+      <div id="quick"><button>解释一下</button><button>举个例子</button></div>
       <div id="log" role="log"></div>
       <footer><textarea rows="1" aria-label="问题" placeholder="想问些什么？"></textarea>
         <button id="send" disabled aria-label="发送追问"><svg viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button>
@@ -54,30 +57,67 @@
   const ask = get('#ask'), panel = get('section'), input = get('textarea')
   const log = get('#log'), send = get('#send')
   const assistant = '[data-message-author-role="assistant"],[data-message-role="assistant"],[data-assistant-markdown-root]'
-  let branch, anchor, timer, pending, dragging = false
+  const saved = new Set()
+  const quick = get('#quick')
+  let branch, anchor, timer, retry, dragging = false
+
+  function nativeMenu() {
+    for (const button of document.querySelectorAll('button,[role="button"]')) {
+      if (!/^(询问\s*ChatGPT|Ask ChatGPT)$/i.test((button.ariaLabel || button.textContent).trim())) continue
+      const r = button.getBoundingClientRect()
+      if (r.width && Math.abs(r.bottom - anchor.top) < 85 && r.right >= anchor.left - 60 && r.left <= anchor.right + 60) return r
+    }
+  }
 
   function place() {
     if (!anchor) return
     const box = panel.hidden ? ask : panel
     // Keep the selected line visible as the conversation grows.
     const space = Math.max(anchor.top, innerHeight - anchor.bottom) - 19
+    let side
     if (box === panel) {
-      panel.style.maxHeight = Math.min(460, innerHeight - 20, Math.max(190, space)) + 'px'
+      const column = branch.column.getBoundingClientRect()
+      const right = column.right + 20
+      const available = innerWidth - right - 10
+      const left = column.left - 390
+      panel.style.width = ''
+      if (available >= 280) {
+        panel.style.width = Math.min(370, available) + 'px'
+        side = right
+      } else if (left >= 10 && !document.elementFromPoint(left + 10, innerHeight / 2)?.closest('nav,aside,[role="navigation"]')) {
+        side = left
+      }
+      panel.style.maxHeight = Math.min(460, innerHeight - 20, side === undefined ? Math.max(210, space) : 460) + 'px'
     }
     const { width, height } = box.getBoundingClientRect()
     const clamp = (n, max) => Math.max(10, Math.min(n, max - 10))
     const below = anchor.bottom + 9
     const fitsBelow = below + height <= innerHeight - 10
-    const top = (box === ask && fitsBelow) || anchor.top <= innerHeight - anchor.bottom
+    let top = (box === ask && fitsBelow) || anchor.top <= innerHeight - anchor.bottom
       ? below : anchor.top - height - 9
+    let x = anchor.left + (anchor.width - width) / 2
+    const menu = box === ask && nativeMenu()
+    if (menu && (menu.right + width + 16 <= innerWidth || menu.left >= width + 16)) {
+      x = menu.right + width + 16 <= innerWidth ? menu.right + 6 : menu.left - width - 6
+      top = menu.top + (menu.height - height) / 2
+    } else if (side !== undefined) {
+      x = side
+      top = anchor.top - 48
+    }
     box.style.top = clamp(top, innerHeight - height) + 'px'
-    box.style.left = clamp(anchor.left + (anchor.width - width) / 2, innerWidth - width) + 'px'
+    box.style.left = clamp(x, innerWidth - width) + 'px'
   }
 
   function close() {
     clearTimeout(timer)
-    clearTimeout(pending)
-    pending = null
+    clearTimeout(retry)
+    if (branch) {
+      branch.draft = input.value
+      branch.scroll = log.scrollTop
+      if (branch.history.length || branch.draft.trim()) saved.add(branch)
+      else saved.delete(branch)
+      mark()
+    }
     ask.onclick = null
     panel.hidden = ask.hidden = true
     input.value = ''
@@ -87,6 +127,49 @@
     branch = anchor = null
     host.remove()
   }
+
+  function mark() {
+    for (const item of saved) {
+      if (!item.column.isConnected || item.range.collapsed || item.range.toString() !== item.original) saved.delete(item)
+    }
+    if (!saved.size) CSS.highlights.delete('waitwhat-branch')
+    else CSS.highlights.set('waitwhat-branch', new Highlight(...Array.from(saved, item => item.range)))
+  }
+
+  function reset() {
+    close()
+    for (const item of saved) clearTimeout(item.pending)
+    saved.clear()
+    mark()
+  }
+
+  function show(item, rect) {
+    close()
+    mount()
+    branch = item
+    anchor = rect
+    get('blockquote').textContent = item.quote
+    panel.hidden = false
+    input.value = item.draft || ''
+    for (const row of item.history) render(row)
+    sync()
+    getSelection()?.removeAllRanges()
+    place()
+    log.scrollTop = item.scroll ?? log.scrollHeight
+    input.focus({preventScroll:true})
+  }
+
+  document.addEventListener('click', event => {
+    if (!saved.size || event.target === host || !getSelection()?.isCollapsed ||
+        event.target.closest('a,button,input,textarea,[contenteditable=true]') || event.defaultPrevented) return
+    mark()
+    for (const item of [...saved].reverse()) {
+      if (!item.column.contains(event.target)) continue
+      const rect = Array.from(item.range.getClientRects()).find(r =>
+        event.clientX >= r.left && event.clientX <= r.right && event.clientY >= r.top && event.clientY <= r.bottom)
+      if (rect) return show(item, rect)
+    }
+  })
 
   const excluded = 'button,textarea,input,nav,aside,header,footer,[role="textbox"],[role="navigation"],[data-user-message-bubble],[data-user-message-copy],[data-message-role="user"],[data-message-author-role="user"],[data-turn="user"]'
   const labels = 'h1,h2,h3,h4,h5,h6,[role="heading"]'
@@ -114,6 +197,13 @@
   }
 
   let releasePoint
+  function mount() {
+    const html = document.documentElement
+    const dark = html.classList.contains('dark') || getComputedStyle(html).colorScheme === 'dark'
+    for (const el of [ask, panel]) el.classList.toggle('dark', dark)
+    document.body.append(host)
+  }
+
   function inspect() {
     if (branch || dragging) return
     close()
@@ -129,56 +219,71 @@
     const rects = Array.from(range.getClientRects()).filter(r => r.width && r.height && r.bottom > 0 && r.top < innerHeight)
     anchor = rects.at(-1) || releasePoint
     if (!anchor) return
-    const html = document.documentElement
-    const dark = html.classList.contains('dark') || getComputedStyle(html).colorScheme === 'dark'
-    for (const el of [ask, panel]) el.classList.toggle('dark', dark)
-    document.body.append(host)
+    mount()
     ask.hidden = false
     ask.onclick = () => {
+      const existing = [...saved].find(item => item.range.compareBoundaryPoints(Range.START_TO_START, range) === 0 &&
+        item.range.compareBoundaryPoints(Range.END_TO_END, range) === 0)
+      if (existing) return show(existing, anchor)
       const prefix = document.createRange()
       prefix.selectNodeContents(message)
       prefix.setEnd(range.startContainer, range.startOffset)
       const offset = prefix.toString().length
       const context = message.textContent.slice(Math.max(0, offset - 480), offset + quote.length + 480)
-      branch = { quote, context, history: [] }
-      get('blockquote').textContent = quote
-      ask.hidden = true
-      panel.hidden = false
-      sel.removeAllRanges()
-      place()
-      input.focus({preventScroll:true})
+      const block = start.closest('p,pre,li,blockquote,.markdown')
+      const column = block?.contains(range.endContainer) ? block : message
+      show({quote, context, history: [], range, original:range.toString(), column}, anchor)
     }
     place()
+    retry = setTimeout(() => { if (!ask.hidden) place() }, 220)
   }
 
-  function add(role, text) {
-    branch.history.push({role, text})
+  function render({role, text}) {
     const row = document.createElement('p')
     row.className = role
     row.textContent = text
     log.append(row)
+  }
+
+  function sync() {
+    quick.hidden = !!branch.history.length || !!input.value
+    send.disabled = !!branch.pending || !input.value.trim()
+  }
+
+  function add(item, role, text) {
+    const row = {role, text}
+    item.history.push(row)
+    item.scroll = null
+    if (item !== branch) return
+    render(row)
+    sync()
     place()
     log.scrollTop = log.scrollHeight
   }
 
   function submit() {
     const question = input.value.trim()
-    if (!question || pending || !branch) return
+    const item = branch
+    if (!question || !item || item.pending) return
     input.value = ''
-    send.disabled = true
-    add('user', question)
-    input.focus({preventScroll:true})
-    pending = setTimeout(() => {
-      pending = null
-      add('assistant', mockReply(branch))
-      send.disabled = !input.value.trim()
+    item.pending = setTimeout(() => {
+      item.pending = null
+      add(item, 'assistant', mockReply(item))
     }, 240)
+    add(item, 'user', question)
+    input.focus({preventScroll:true})
+  }
+
+  quick.onclick = event => {
+    if (!event.target.matches('button')) return
+    input.value = event.target.textContent
+    submit()
   }
 
   ask.onmousedown = event => event.preventDefault()
   get('#close').onclick = close
   send.onclick = submit
-  input.oninput = () => { send.disabled = !!pending || !input.value.trim() }
+  input.oninput = sync
   root.addEventListener('keydown', event => {
     event.stopPropagation()
     if (event.isComposing || event.keyCode === 229) return
@@ -209,8 +314,8 @@
   document.addEventListener('scroll', () => { if (!branch && !ask.hidden) schedule() }, true)
   window.addEventListener('resize', place)
   new ResizeObserver(place).observe(panel)
-  window.addEventListener('pagehide', close)
+  window.addEventListener('pagehide', reset)
   window.navigation?.addEventListener('currententrychange', event => {
-    if (new URL(event.from.url).pathname !== location.pathname) close()
+    if (new URL(event.from.url).pathname !== location.pathname) reset()
   })
 })()

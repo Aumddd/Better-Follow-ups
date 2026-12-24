@@ -1,7 +1,7 @@
-# 0.1.2 实际架构
+# 0.2.0 实际架构
 
 - src/manifest.json 仅匹配 https://chatgpt.com/* 顶层页面。无后台、存储、远程脚本或额外权限。
 - content.js 等待选区稳定 65 毫秒，按 Range 的首尾校验同一条回答。支持 data-message-author-role、data-message-role 的 assistant 值和 data-assistant-markdown-root。也会检查 data-turn、分离的发言标题和 Markdown 正文。无法确定发言者时，在对话页面回退到局部段落或选区所在元素，跳过可识别的用户消息和编辑区。依赖站点 DOM，改版时先核查这些标记。
 - 点击入口才从本条消息截取选区前后各最多 480 个 UTF-16 码元。选文、上下文、支线历史只留在内存。mock.js 按术语、问题和轮次返回预设文本，用 240 毫秒延时模拟等待。
-- 开放式 Shadow DOM 隔离样式，不构成保密边界。动态内容通过 textContent 写入。浮窗固定定位，优先选择上下空间较大的一侧，历史内部滚动。聚焦使用 preventScroll，不回写主页面滚动位置。关闭、离开页面或路径变化时清空并取消待答计时器。
+- 开放式 Shadow DOM 隔离样式，不构成保密边界。动态内容通过 textContent 写入。浮窗固定定位，优先使用右侧 280–370 像素的空白，其次左侧，再按上下空间定位，历史内部滚动。聚焦使用 preventScroll，不回写主页面滚动位置。收起保留 Range、草稿、历史和滚动位置。marks.css 配合 CSS Custom Highlight 绘制虚线，按点击坐标匹配 Range。离开页面或路径变化时清空并取消待答计时器。
 - tests/browser.mjs 在真实 Chromium 中加载扩展，拦截页面请求并返回固定 HTML。tests/live.mjs 独立验证在线页面，不由默认测试触发。
