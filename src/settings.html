@@ -5,6 +5,9 @@
 <style>
   :root{color-scheme:light dark;--muted:light-dark(#666,#bbb);--line:light-dark(#ddd,#505050)}
   body{width:310px;padding:20px;margin:0;font:14px/1.55 system-ui,sans-serif}
+  @media (min-width:480px){body{margin:8vh auto;border:1px solid var(--line);border-radius:18px}}
+  a{float:right;color:inherit;font-size:13px;text-underline-offset:3px}
+  a:hover{color:LinkText}
   header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
   strong{font-size:17px}
   small,p,summary{color:var(--muted);font-size:12px}
@@ -20,7 +23,9 @@
 </style>
 <header><strong>WaitWhat</strong><small id="mode">模拟回答</small></header>
 <form>
-  <label>API Key<input id="key" type="password" required autocomplete="off" placeholder="粘贴 DeepSeek API Key"></label>
+  <a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener noreferrer">获取 DeepSeek API Key ↗</a>
+  <label for="key">API Key</label>
+  <input id="key" type="password" required autocomplete="off" placeholder="粘贴 DeepSeek API Key">
   <details>
     <summary>其他兼容接口</summary>
     <label>API 基础地址<input id="base" type="url" placeholder="https://example.com/v1"></label>

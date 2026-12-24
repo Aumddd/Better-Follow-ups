@@ -2,7 +2,7 @@
 
 在 ChatGPT 长回答中遇到陌生概念时，选中文字，点击「追问」，在原文旁边继续问。关闭浮窗后接着读，主对话和输入框里的草稿保持原样。
 
-**v0.3.0 支持自带 API Key。** 默认本地模拟，「梯度下降」和「联邦学习」有预设讲解。
+**v0.3.1 支持自带 API Key。** 默认本地模拟，「梯度下降」和「联邦学习」有预设讲解。
 
 ![早期版本在 ChatGPT 回答中对梯度下降进行两轮追问](docs/images/preview.png)
 
@@ -13,11 +13,11 @@
 3. 点击「加载已解压的扩展程序」，选择仓库里的 **`src` 文件夹**，其中直接包含 `manifest.json`。
 4. 刷新已打开的 [ChatGPT](https://chatgpt.com/) 标签页。
 
-如果拿到的是单独的 `WaitWhat-0.3.0.zip` 插件包，解压后直接选择含有 `manifest.json` 的目录。加载后请保留该目录。
+如果拿到的是单独的 `WaitWhat-0.3.1.zip` 插件包，解压后直接选择含有 `manifest.json` 的目录。加载后请保留该目录。
 
 ## 接入自己的模型（可选）
 
-点击 Chrome 工具栏的拼图图标，选择 WaitWhat，粘贴 DeepSeek API Key，点「验证并保存」，允许访问 api.deepseek.com。插件用模型列表检查密钥和 Flash 模型可用性。通过后回到网页提问。
+在追问浮窗右上角点「API 设置」，或从 Chrome 工具栏打开 WaitWhat。点击「获取 DeepSeek API Key ↗」进入官方密钥管理页，返回设置页粘贴密钥，点「验证并保存」，允许访问 api.deepseek.com。插件用模型列表检查密钥和 Flash 模型可用性。通过后回到网页提问。
 
 ![API 设置](docs/images/settings.png)
 

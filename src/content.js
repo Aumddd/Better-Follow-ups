@@ -26,13 +26,15 @@
       header.moving { cursor:grabbing }
       strong { font-weight:600 }
       small { color:var(--sub); font-size:12px }
-      #close { margin-left:auto }
+      #settings { margin-left:auto }
       blockquote { margin:8px 5px 12px; padding-left:10px; color:var(--sub); border-left:3px solid var(--line);
         overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:none }
       #quick { display:flex; gap:8px; margin:0 4px 12px; flex:none }
       #quick button { border:1px solid var(--line); width:auto; padding:0 12px; font-size:13px }
       #notice { font-size:13px; color:var(--sub); padding:0 5px 8px; overflow-wrap:anywhere }
       #notice:empty { display:none }
+      #settings { width:auto; padding:0 8px; height:26px; font-size:12px; color:var(--sub); background:var(--soft); flex:none }
+      #settings:hover {color:var(--ink)}
       header small { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
       #log { overflow:auto; overscroll-behavior:contain; scrollbar-width:thin }
       p { white-space:pre-wrap; overflow-wrap:anywhere; margin:0 5px 14px }
@@ -49,6 +51,7 @@
     <button id="ask" hidden><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 1-11 7.5L4 20l1.4-4.7A8 8 0 1 1 20 11Z"/></svg>追问</button>
     <section role="dialog" aria-label="支线追问" hidden>
       <header title="拖动窗口，双击恢复自动定位"><strong>追问</strong><small>模拟回答</small>
+        <button id="settings" title="打开 API 设置">API 设置</button>
         <button id="close" aria-label="收起追问" title="收起追问"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </header>
       <blockquote></blockquote>
@@ -369,6 +372,15 @@
   }
 
   ask.onmousedown = event => event.preventDefault()
+  get('#settings').onclick = async event => {
+    if (!event.isTrusted) return
+    try {
+      const result = await chrome.runtime.sendMessage({type:'settings'})
+      if (!result?.opened) throw Error()
+    } catch {
+      get('#notice').textContent = '请从 Chrome 工具栏点击 WaitWhat 打开设置。'
+    }
+  }
   get('#close').onclick = close
   send.onclick = event => { if (event.isTrusted) submit() }
   input.oninput = sync
