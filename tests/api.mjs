@@ -104,6 +104,42 @@ try {
   assert.equal(last.url,'https://example.org/v1/chat/completions')
   assert.equal(last.body.messages.length,3)
   assert.equal(last.auth,'Bearer another-test')
+  const rich = [
+    '## 参数更新', '**目标**是让损失 $x^2$ 变小。\n第 1 次预测为 \\(y_1\\) 。','',
+    '$$w_{t+1}=w_t-\\eta \\frac{\\partial L}{\\partial w}$$','',
+    '- 学习率决定步幅','- 使用 `step()`','',
+    '> 先试一小步。','','| 参数 | 解释 |','| --- | --- |','| w | 当前权重 |','',
+    '```js','const s = "$not_math$" // '+ 'x'.repeat(100),'```','',
+    '[文档](https://example.org/) [危险](javascript:alert(1))',
+    '<img src=x> ![图片](https://example.org/not-loaded)',
+    '\\[a+b\\] 和 $\\unknowncommand{x}$'
+  ].join('\n')
+  await worker.evaluate(text=>{
+    globalThis.fetch=async ()=>Response.json({choices:[{message:{content:text}}]})
+  },rich)
+  await ask('**按原样显示**')
+  const formatted=ui.locator('.assistant').last()
+  await formatted.locator('table').waitFor()
+  for (const selector of ['h2','strong','pre code','blockquote','mfrac','msup','msub']) {
+    assert.ok(await formatted.locator(selector).count(),selector)
+  }
+  assert.equal(await formatted.locator('math').count(),4)
+  assert.equal(await formatted.locator('img,script,pre math').count(),0)
+  assert.equal(await formatted.locator('a').count(),1)
+  assert.equal(await formatted.locator('a').getAttribute('rel'),'noopener noreferrer')
+  assert.match(await formatted.innerText(),/unknowncommand/)
+  assert.equal(await ui.locator('.user').last().innerText(),'**按原样显示**')
+  await ui.locator('#close').click()
+  await page.setViewportSize({width:340,height:650})
+  await page.evaluate(()=>document.documentElement.classList.add('dark'))
+  await page.locator('b').click()
+  await formatted.locator('table').waitFor()
+  assert.ok(await formatted.locator('pre').evaluate(el=>el.scrollWidth>el.clientWidth))
+  assert.ok(await ui.locator('#log').evaluate(el=>el.scrollWidth<=el.clientWidth))
+  assert.ok(await formatted.locator('table').evaluate(el=>getComputedStyle(el).color === getComputedStyle(el.closest('.assistant')).color))
+  assert.ok(await formatted.evaluate(el=>Math.abs(el.getBoundingClientRect().top-el.parentElement.getBoundingClientRect().top)<2))
+  await ui.locator('section.dark').screenshot({path:'test-results/rich.png'})
+  console.log('PASS Markdown, math, literal code, links, isolated scrolling and reopen')
   await settings.click('#remove')
   await settings.getByText('已移除密钥。').waitFor()
   assert.deepEqual(await settings.evaluate(()=>chrome.storage.local.get()),{})

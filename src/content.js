@@ -27,7 +27,7 @@
       strong { font-weight:600 }
       small { color:var(--sub); font-size:12px }
       #settings { margin-left:auto }
-      blockquote { margin:8px 5px 12px; padding-left:10px; color:var(--sub); border-left:3px solid var(--line);
+      section > blockquote { margin:8px 5px 12px; padding-left:10px; color:var(--sub); border-left:3px solid var(--line);
         overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:none }
       #quick { display:flex; gap:8px; margin:0 4px 12px; flex:none }
       #quick button { border:1px solid var(--line); width:auto; padding:0 12px; font-size:13px }
@@ -37,7 +37,30 @@
       #settings:hover {color:var(--ink)}
       header small { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
       #log { overflow:auto; overscroll-behavior:contain; scrollbar-width:thin }
-      p { white-space:pre-wrap; overflow-wrap:anywhere; margin:0 5px 14px }
+      #log > * { overflow-wrap:anywhere; margin:0 5px 14px }
+      #log > .user { margin-left:auto; white-space:pre-wrap }
+      .assistant { line-height:1.7; min-width:0 }
+      .assistant :is(p,ul,ol,blockquote,pre,.table-scroll,.katex-display) { margin:9px 0 }
+      .assistant :is(h1,h2,h3,h4,h5,h6) { margin:14px 0 5px; font-size:1.06em; font-weight:650; line-height:1.45 }
+      .assistant :is(h1,h2) { font-size:1.15em }
+      .assistant :is(ul,ol) { padding-left:1.55em }
+      .assistant li + li { margin-top:4px }
+      .assistant blockquote { border-left:3px solid var(--line); padding-left:10px; color:var(--sub) }
+      .assistant hr { border:0; border-top:1px solid var(--line); margin:14px 0 }
+      .assistant a { color:inherit; text-underline-offset:3px }
+      .assistant code { background:var(--soft); border-radius:5px; padding:2px 4px; font:0.91em/1.6 ui-monospace,monospace }
+      .assistant :is(pre,.table-scroll,.katex-display) { display:block; overflow-x:auto; scrollbar-width:thin }
+      .assistant pre { padding:10px 12px; background:var(--soft); border-radius:10px; white-space:pre }
+      .assistant pre code { padding:0; background:none }
+      .assistant table { color:inherit; border-collapse:collapse; font-size:13px; min-width:100%; overflow-wrap:normal }
+      .assistant :is(td,th) { padding:5px 8px; border:1px solid var(--line); white-space:nowrap }
+      .assistant th { background:var(--soft) }
+      .assistant .katex { font-size:1.12em; display:inline-block; max-width:100%; overflow-x:auto; vertical-align:middle }
+      .assistant .katex:has(math[display="block"]) { display:block; padding:5px 0 }
+      .assistant math[display="block"] { margin:0 auto; width:max-content }
+      .assistant math { font-family:math; min-width:max-content }
+      .assistant > :first-child { margin-top:0 }
+      .assistant > :last-child { margin-bottom:0 }
       .user { margin-left:auto; background:var(--soft); padding:7px 12px; border-radius:16px;
         max-width:86%; width:fit-content }
       footer { border:1px solid var(--line); border-radius:20px; display:flex; align-items:end; padding:6px; gap:6px }
@@ -119,7 +142,7 @@
       panel.style.width = Math.min(width, innerWidth - 20) + 'px'
       panel.style.maxHeight = ''
       panel.style.left = clamp(x, innerWidth - panel.offsetWidth) + 'px'
-      panel.style.top = clamp(y, innerHeight - panel.offsetHeight) + 'px'
+      panel.style.top = clamp(y, innerHeight - panel.getBoundingClientRect().height) + 'px'
       return
     }
     // Keep the selected line visible as the conversation grows.
@@ -289,9 +312,10 @@
   }
 
   function render({role, text}) {
-    const row = document.createElement('p')
+    const row = document.createElement(role === 'assistant' ? 'div' : 'p')
     row.className = role
-    row.textContent = text
+    if (role === 'assistant') waitWhatFormat.render(row,text)
+    else row.textContent = text
     log.append(row)
   }
 
@@ -326,7 +350,10 @@
     render(row)
     sync()
     place()
-    log.scrollTop = log.scrollHeight
+    if (role === 'assistant') {
+      const firstLine = log.lastElementChild.getBoundingClientRect().top - log.getBoundingClientRect().top
+      log.scrollTop += firstLine
+    } else log.scrollTop = log.scrollHeight
   }
 
   async function submit() {

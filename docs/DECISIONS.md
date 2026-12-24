@@ -20,3 +20,7 @@
 ## 0.3.0 可选自带密钥
 
 按晓奏的新优先级，暂停订阅授权和嵌套追问。选用 [DeepSeek Flash](https://api-docs.deepseek.com/) 默认关闭思考模式，使用 [模型列表](https://api-docs.deepseek.com/api/list-models) 验证。自定义兼容接口可能没有模型列表，因此保存时不请求模型。密钥只存在用户本机 [Chrome 扩展存储](https://developer.chrome.com/docs/extensions/reference/api/storage)，不内置开发者密钥，不设代理。存储不提供密钥保险库级别的保护。
+
+## 0.4.0 排版
+
+根据晓奏反馈，保留划词入口。用 esbuild 将 markdown-it 和 KaTeX 打包进 src，许可证汇总到 THIRD_PARTY.txt。KaTeX 生成原生 MathML，避免请求外部字体。支持美元符号与反斜杠括号分隔符。异常公式回退为原文，复杂宏与完整 LaTeX 文档不在支持范围。
