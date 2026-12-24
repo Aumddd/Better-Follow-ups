@@ -22,6 +22,8 @@
       section { display:flex; flex-direction:column; border-radius:20px; padding:12px;
         width:min(370px,100vw - 20px); max-height:min(460px,100vh - 20px) }
       header { display:flex; align-items:center; gap:8px; padding-left:5px; flex:none }
+      header { cursor:grab; touch-action:none; user-select:none }
+      header.moving { cursor:grabbing }
       strong { font-weight:600 }
       small { color:var(--sub); font-size:12px }
       #close { margin-left:auto }
@@ -43,7 +45,7 @@
     </style>
     <button id="ask" hidden><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 1-11 7.5L4 20l1.4-4.7A8 8 0 1 1 20 11Z"/></svg>追问</button>
     <section role="dialog" aria-label="支线追问" hidden>
-      <header><strong>追问</strong><small>模拟回答</small>
+      <header title="拖动窗口，双击恢复自动定位"><strong>追问</strong><small>模拟回答</small>
         <button id="close" aria-label="收起追问" title="收起追问"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </header>
       <blockquote></blockquote>
@@ -69,9 +71,50 @@
     }
   }
 
+  const handle = get('header')
+  let move
+  function endMove() {
+    if (!move) return
+    const id = move.id
+    move = null
+    handle.classList.remove('moving')
+    if (handle.hasPointerCapture(id)) handle.releasePointerCapture(id)
+  }
+
+  handle.onpointerdown = event => {
+    if (!event.isPrimary || event.button !== 0 || event.target.closest('button') || move) return
+    event.preventDefault()
+    const rect = panel.getBoundingClientRect()
+    move = {id:event.pointerId, dx:event.clientX - rect.left, dy:event.clientY - rect.top}
+    handle.setPointerCapture(event.pointerId)
+    handle.classList.add('moving')
+  }
+  handle.onpointermove = event => {
+    if (move?.id !== event.pointerId) return
+    branch.position = {x:event.clientX - move.dx, y:event.clientY - move.dy, width:panel.offsetWidth}
+    place()
+  }
+  handle.onpointerup = handle.onpointercancel = handle.onlostpointercapture = event => {
+    if (move?.id === event.pointerId) endMove()
+  }
+  handle.ondblclick = event => {
+    if (!branch || event.target.closest('button')) return
+    branch.position = null
+    place()
+  }
+
+  const clamp = (n, max) => Math.max(10, Math.min(n, max - 10))
   function place() {
     if (!anchor) return
     const box = panel.hidden ? ask : panel
+    if (branch?.position) {
+      const {x, y, width} = branch.position
+      panel.style.width = Math.min(width, innerWidth - 20) + 'px'
+      panel.style.maxHeight = ''
+      panel.style.left = clamp(x, innerWidth - panel.offsetWidth) + 'px'
+      panel.style.top = clamp(y, innerHeight - panel.offsetHeight) + 'px'
+      return
+    }
     // Keep the selected line visible as the conversation grows.
     const space = Math.max(anchor.top, innerHeight - anchor.bottom) - 19
     let side
@@ -90,7 +133,6 @@
       panel.style.maxHeight = Math.min(460, innerHeight - 20, side === undefined ? Math.max(210, space) : 460) + 'px'
     }
     const { width, height } = box.getBoundingClientRect()
-    const clamp = (n, max) => Math.max(10, Math.min(n, max - 10))
     const below = anchor.bottom + 9
     const fitsBelow = below + height <= innerHeight - 10
     let top = (box === ask && fitsBelow) || anchor.top <= innerHeight - anchor.bottom
@@ -109,6 +151,7 @@
   }
 
   function close() {
+    endMove()
     clearTimeout(timer)
     clearTimeout(retry)
     if (branch) {
