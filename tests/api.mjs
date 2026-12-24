@@ -1,0 +1,98 @@
+import {chromium} from 'playwright'
+import assert from 'node:assert/strict'
+import {mkdtemp,cp,readFile,writeFile,rm} from 'node:fs/promises'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
+
+// Pre-grant the two test domains in a temporary copy, never in the shipped extension.
+const dir = await mkdtemp(join(tmpdir(),'ww-api-'))
+let ctx
+try {
+  await cp('src',dir,{recursive:true})
+  const manifest = JSON.parse(await readFile(join(dir,'manifest.json')))
+  manifest.host_permissions=['https://api.deepseek.com/*','https://example.org/*']
+  await writeFile(join(dir,'manifest.json'),JSON.stringify(manifest))
+  ctx = await chromium.launchPersistentContext('',{channel:'chromium',headless:true,
+    args:['--disable-extensions-except='+dir,'--load-extension='+dir]})
+  ctx.setDefaultTimeout(5000)
+  const worker=ctx.serviceWorkers()[0] || await ctx.waitForEvent('serviceworker')
+  const settings=await ctx.newPage()
+  await settings.goto(new URL('settings.html',worker.url()).href)
+  await settings.evaluate(()=>{
+    window.fetch=async (url,opts)=>{
+      if(url!=='https://api.deepseek.com/models' || opts.headers.Authorization!=='Bearer test-only') return new Response('',{status:401})
+      return Response.json({data:[{id:'deepseek-flash'}]})
+    }
+  })
+  const save=async key=>{
+    await settings.fill('#key',key)
+    await settings.click('#save')
+  }
+  await save('bad')
+  await settings.getByText(/密钥无效/).waitFor()
+  await save('test-only')
+  await settings.getByText(/验证成功/).waitFor()
+  assert.equal(await settings.inputValue('#key'),'')
+  await worker.evaluate(()=>{
+    globalThis.calls=[]
+    globalThis.fetch=async (url,opts)=>{
+      calls.push({url,body:JSON.parse(opts.body),auth:opts.headers.Authorization,redirect:opts.redirect})
+      if(calls.length===3) return new Response('',{status:402})
+      return Response.json({choices:[{message:{content:'接口测试回答'+calls.length}}]})
+    }
+  })
+  const page=ctx.pages()[0]
+  await page.route('**/*',r=>r.fulfill({contentType:'text/html',body:'<meta charset="utf-8"><main><div data-turn="assistant">附近上下文<b>测试选文</b></div><textarea>主线草稿</textarea></main>'}))
+  await page.goto('https://chatgpt.com/c/test')
+  await page.locator('b').evaluate(el=>getSelection().selectAllChildren(el))
+  const ui=page.locator('waitwhat-panel')
+  await ui.locator('#ask').click()
+  await ui.getByText('DeepSeek Flash').waitFor()
+  await ui.getByText('解释一下').click()
+  await ui.getByText('接口测试回答1').waitFor()
+  const ask=async q=>{
+    await ui.locator('textarea').fill(q)
+    await ui.locator('#send').click()
+  }
+  await ask('继续')
+  await ui.getByText('接口测试回答2').waitFor()
+  await ask('失败时保留')
+  await ui.getByText(/余额不足/).waitFor()
+  assert.equal(await ui.locator('textarea').inputValue(),'失败时保留')
+  const calls=await worker.evaluate(()=>calls)
+  assert.equal(calls[1].auth,'Bearer test-only')
+  assert.equal(calls[1].redirect,'error')
+  assert.equal(calls[1].url,'https://api.deepseek.com/chat/completions')
+  assert.equal(calls[1].body.model,'deepseek-flash')
+  assert.match(calls[1].body.messages[1].content,/附近上下文/)
+  assert.equal(calls[1].body.messages.at(-2).content,'接口测试回答1')
+  assert.doesNotMatch(JSON.stringify(calls),/主线草稿/)
+  assert.doesNotMatch(await ui.innerText(),/test-only/)
+  await settings.locator('summary').click()
+  await settings.fill('#base','https://example.org/v1')
+  await settings.fill('#model','custom')
+  await save('another-test')
+  await settings.getByText(/首次提问时验证/).waitFor()
+  await ui.locator('#close').click()
+  await page.locator('b').click()
+  await ui.getByText('example.org').waitFor()
+  await ask('新服务')
+  await ui.getByText('接口测试回答4').waitFor()
+  const last=await worker.evaluate(()=>calls.at(-1))
+  assert.equal(last.url,'https://example.org/v1/chat/completions')
+  assert.equal(last.body.messages.length,3)
+  assert.equal(last.auth,'Bearer another-test')
+  await settings.click('#remove')
+  await settings.getByText('已移除密钥。').waitFor()
+  assert.deepEqual(await settings.evaluate(()=>chrome.storage.local.get()),{})
+  await ui.locator('#close').click()
+  await page.locator('b').click()
+  await ui.getByText('模拟回答',{exact:true}).waitFor()
+  await ask('不联网')
+  await ui.getByText(/当前没有连接 AI/).waitFor()
+  assert.equal(await worker.evaluate(()=>calls.length),4)
+  console.log('PASS settings, validation, multi-turn, failures, provider isolation, remove and mock fallback')
+} finally {
+  await ctx?.close()
+  await rm(dir,{recursive:true,force:true})
+}

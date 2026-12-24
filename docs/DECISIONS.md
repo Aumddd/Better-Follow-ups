@@ -16,3 +16,7 @@
 - 运行 `node tests/plan-auth.mjs`。测试用临时身份扩展和本机 HTTP 服务器模拟两种重定向。Chrome for Testing 161 标准回调成功，回环请求到达本机服务器，扩展没有收到成功结果。未登录 OpenAI、未发送对话、未验证真实推理。此测试只覆盖授权交接，不证明所有其他方案都不可行。
 
 决定暂不把此流程加入发布包。优先确认 OpenAI 是否接受扩展 HTTPS 回调或提供适用的设备授权。若坚持只装扩展，可评估开发者托管模型服务，须另议成本和选文外发。若坚持复用订阅，可评估带本机组件的个人版。未经同意不增加联网行为。
+
+## 0.3.0 可选自带密钥
+
+按晓奏的新优先级，暂停订阅授权和嵌套追问。选用 [DeepSeek Flash](https://api-docs.deepseek.com/) 默认关闭思考模式，使用 [模型列表](https://api-docs.deepseek.com/api/list-models) 验证。自定义兼容接口可能没有模型列表，因此保存时不请求模型。密钥只存在用户本机 [Chrome 扩展存储](https://developer.chrome.com/docs/extensions/reference/api/storage)，不内置开发者密钥，不设代理。存储不提供密钥保险库级别的保护。

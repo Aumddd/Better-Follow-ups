@@ -31,6 +31,9 @@
         overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:none }
       #quick { display:flex; gap:8px; margin:0 4px 12px; flex:none }
       #quick button { border:1px solid var(--line); width:auto; padding:0 12px; font-size:13px }
+      #notice { font-size:13px; color:var(--sub); padding:0 5px 8px; overflow-wrap:anywhere }
+      #notice:empty { display:none }
+      header small { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
       #log { overflow:auto; overscroll-behavior:contain; scrollbar-width:thin }
       p { white-space:pre-wrap; overflow-wrap:anywhere; margin:0 5px 14px }
       .user { margin-left:auto; background:var(--soft); padding:7px 12px; border-radius:16px;
@@ -51,6 +54,7 @@
       <blockquote></blockquote>
       <div id="quick"><button>解释一下</button><button>举个例子</button></div>
       <div id="log" role="log"></div>
+      <div id="notice" role="status"></div>
       <footer><textarea rows="1" aria-label="问题" placeholder="想问些什么？"></textarea>
         <button id="send" disabled aria-label="发送追问"><svg viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button>
       </footer>
@@ -181,7 +185,6 @@
 
   function reset() {
     close()
-    for (const item of saved) clearTimeout(item.pending)
     saved.clear()
     mark()
   }
@@ -193,6 +196,7 @@
     anchor = rect
     get('blockquote').textContent = item.quote
     panel.hidden = false
+    refreshMode(item)
     input.value = item.draft || ''
     for (const row of item.history) render(row)
     sync()
@@ -288,13 +292,31 @@
     log.append(row)
   }
 
+  async function refreshMode(item) {
+    if (!item || item.pending) return
+    try {
+      const result = await chrome.runtime.sendMessage({type:'mode'})
+      if (item !== branch || item.pending) return
+      if (item.provider?.id !== result.id) item.error = ''
+      item.provider = result
+      sync()
+    } catch { get('notice').textContent = '请刷新网页以加载新版插件。' }
+  }
+  window.addEventListener('focus', () => refreshMode(branch))
+  chrome.runtime.onMessage.addListener(msg => {
+    if (msg.type === 'modeChanged') refreshMode(branch)
+  })
+
   function sync() {
+    get('small').textContent = branch.provider?.mode || '正在读取设置…'
+    get('#notice').textContent = branch.pending ? '正在回答…' : branch.error || ''
     quick.hidden = !!branch.history.length || !!input.value
+    input.readOnly = !!branch.pending && branch.provider?.id !== 'mock'
     send.disabled = !!branch.pending || !input.value.trim()
   }
 
   function add(item, role, text) {
-    const row = {role, text}
+    const row = {role, text, provider:item.provider?.id || 'mock'}
     item.history.push(row)
     item.scroll = null
     if (item !== branch) return
@@ -304,32 +326,55 @@
     log.scrollTop = log.scrollHeight
   }
 
-  function submit() {
+  async function submit() {
     const question = input.value.trim()
     const item = branch
     if (!question || !item || item.pending) return
     input.value = ''
-    item.pending = setTimeout(() => {
-      item.pending = null
-      add(item, 'assistant', mockReply(item))
-    }, 240)
+    item.pending = true
+    item.error = ''
+    const id = item.provider?.id || 'mock'
     add(item, 'user', question)
     input.focus({preventScroll:true})
+    try {
+      const history = item.history.slice(0,-1).filter(row => row.provider === id).slice(-12)
+        .map(({role,text}) => ({role,content:text}))
+      history.push({role:'user',content:question})
+      const result = await chrome.runtime.sendMessage({type:'ask',id,quote:item.quote,context:item.context,history})
+      if (result.id) item.provider = {id:result.id,mode:result.mode}
+      if (result.error) {
+        item.error = result.error
+        throw Error()
+      }
+      if (id === 'mock') await new Promise(resolve=>setTimeout(resolve,240))
+      item.pending = false
+      add(item, 'assistant', id === 'mock' ? mockReply(item) : result.answer)
+    } catch {
+      item.pending = false
+      item.error ||= '连接中断，请刷新网页后重试。'
+      item.history.pop()
+      item.draft = question
+      if (item === branch) {
+        log.lastElementChild?.remove()
+        input.value = question
+        sync()
+      }
+    }
   }
 
   quick.onclick = event => {
-    if (!event.target.matches('button')) return
+    if (!event.isTrusted || !event.target.matches('button')) return
     input.value = event.target.textContent
     submit()
   }
 
   ask.onmousedown = event => event.preventDefault()
   get('#close').onclick = close
-  send.onclick = submit
+  send.onclick = event => { if (event.isTrusted) submit() }
   input.oninput = sync
   root.addEventListener('keydown', event => {
     event.stopPropagation()
-    if (event.isComposing || event.keyCode === 229) return
+    if (!event.isTrusted || event.isComposing || event.keyCode === 229) return
     if (event.key === 'Escape') close()
     if (event.target === input && event.key === 'Enter' && !event.shiftKey) {
       event.preventDefault()
