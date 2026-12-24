@@ -230,6 +230,73 @@ try {
   console.log('PASS Chinese quoted emphasis across stream chunks')
   console.log('PASS streamed math commands, variable names and matrix rows')
   await worker.evaluate(()=>{
+    const body = [
+      '区分**"计算"**和**「更新」**，公式 $ x^2 + y^2 $，价格 $ 5 和 $ 10。',
+      '~~~','long'.repeat(80),'~~~',
+      '长段落。'.repeat(35),'理解**损失函数**的含义。','后续内容。'.repeat(80)
+    ].join('\n\n')
+    globalThis.fetch=async ()=>Response.json({choices:[{message:{content:body}}]})
+  })
+  const log=ui.locator('#log')
+  const saved=[]
+  for(let i=0;i<2;i++) {
+    await ask('长回答'+i)
+    const target=formatted.locator('strong').last()
+    await formatted.getByText('损失函数',{exact:true}).waitFor()
+    assert.equal(await formatted.locator('strong').first().textContent(),'"计算"')
+    assert.equal(await formatted.locator('msup').count(),2)
+    assert.match(await formatted.innerText(),/\$ 5 和 \$ 10/)
+    await formatted.locator('pre').evaluate(el=>el.scrollLeft=90)
+    await target.evaluate(el=>el.scrollIntoView({block:'center'}))
+    const scroll=await log.evaluate(el=>el.scrollTop)
+    assert.ok(scroll>50)
+    saved.push(scroll)
+    const r=await target.boundingBox()
+    await page.mouse.move(r.x+1,r.y+7)
+    await page.mouse.down()
+    await page.mouse.move(r.x+r.width-1,r.y+7,{steps:7})
+    await page.mouse.up()
+    await ui.locator('#ask').click()
+    await ui.getByText('解释一下').waitFor()
+  }
+  await ui.locator('textarea').fill('暂存的问题')
+  for(const scroll of saved.reverse()){
+    await ui.locator('#back').click()
+    assert.equal(await log.evaluate(el=>el.scrollTop),scroll)
+    assert.equal(await formatted.locator('pre').evaluate(el=>el.scrollLeft),90)
+  }
+  console.log('PASS nested vertical and horizontal scroll restoration, spaced math and quotes')
+  await worker.evaluate(()=>{
+    globalThis.started=0
+    globalThis.aborted=0
+    globalThis.fetch=async (url,{signal})=>new Response(new ReadableStream({start(controller){
+      signal.addEventListener('abort',()=>{
+        aborted++
+        controller.error(signal.reason)
+      })
+      if (++started===1) controller.enqueue(new TextEncoder().encode(
+        'data: {"choices":[{"delta":{"content":"**保留片段**"}}]}\n\n'))
+    }}),{headers:{'Content-Type':'text/event-stream'}})
+  })
+  await ask('生成一半停止')
+  const stop=ui.getByRole('button',{name:'停止生成'})
+  await ui.locator('.partial strong').waitFor()
+  await ui.locator('section').screenshot({path:'test-results/stop.png'})
+  await stop.click()
+  await formatted.getByText('保留片段').waitFor()
+  await ask('首字之前停止')
+  await worker.evaluate(async()=>{
+    for (let i=0; started<2 && i<200; i++) await new Promise(resolve=>setTimeout(resolve,10))
+    if (started<2) throw Error("Second stream never started")
+  })
+  await stop.click()
+  await ui.getByText('已停止生成').waitFor()
+  assert.equal(await ui.locator('textarea').inputValue(),'首字之前停止')
+  await ui.getByRole('button',{name:'发送追问'}).waitFor()
+  assert.deepEqual(await worker.evaluate(()=>[started,aborted]),[2,2])
+  console.log('PASS stop before and after first token, both worker requests aborted')
+
+  await worker.evaluate(()=>{
     globalThis.fetch=async ()=>new Response('data: {"choices":[{"delta":{"content":"半截"}}]}\n\n',
       {headers:{'Content-Type':'text/event-stream'}})
   })

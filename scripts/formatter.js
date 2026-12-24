@@ -44,8 +44,8 @@ function createParser() {
     if (silent || !src.startsWith('**',pos) || pos+2 >= posMax || src[pos+2] === '*') return false
     const before = src[pos-1] || ''
     const after = src[pos+2]
-    const open = /\p{Script=Han}/u.test(before) && /[“‘「『《〈【（(\[]/.test(after)
-    const close = /[”’」』》〉】）)\]，。！？：；、]/.test(before) && /\p{Script=Han}/u.test(after)
+    const open = /\p{Script=Han}/u.test(before) && /["“‘「『《〈【（(\[]/.test(after)
+    const close = /["”’」』》〉】）)\]，。！？：；、]/.test(before) && /\p{Script=Han}/u.test(after)
     if (!open && !close) return false
     // Leave pairing, nesting and incomplete streaming fragments to markdown-it.
     for (let i=0;i<2;i++) {
@@ -65,7 +65,6 @@ function createParser() {
     const close = open === '\\(' ? '\\)' : open === '\\[' ? '\\]' : open
     const start = pos+open.length
     const display = open !== '$' && open !== '\\('
-    if (open === '$' && /\s/.test(src[start])) return false
     let end = start
     for (;end < posMax && end-start <= 4096;end++) {
       if (src.startsWith(close,end)) break
@@ -73,7 +72,13 @@ function createParser() {
       if (src[end] === '\\') end++
     }
     if (end+close.length > posMax || !src.startsWith(close,end) || end === start) return false
-    if (open === '$' && (/\s/.test(src[end-1]) || /\d/.test(src[end+1]))) return false
+    if (open === '$') {
+      if (/\d/.test(src[end+1])) return false
+      // Accept padded inline expressions, but avoid pairing ordinary prices.
+      const inner = src.slice(start,end)
+      if (inner !== inner.trim() && !/^\s+\S.*\s+$/.test(inner)) return false
+      if (inner !== inner.trim() && !/[\\^_=+*/<>]|^[ \t]*[a-zA-Z][ \t]*$/.test(inner)) return false
+    }
     if (!silent) {
       const token = state.push('formula','',0)
       token.content = src.slice(start,end)

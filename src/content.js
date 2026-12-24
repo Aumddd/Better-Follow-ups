@@ -34,6 +34,7 @@
       #notice { font-size:13px; color:var(--sub); padding:0 5px 8px; overflow-wrap:anywhere }
       #notice:empty { display:none }
       header small { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+      ::highlight(waitwhat-reply) { text-decoration:underline dashed #8293a9 }
       #log { overflow:auto; overscroll-behavior:contain; scrollbar-width:thin }
       #log > * { overflow-wrap:anywhere; margin:0 5px 14px }
       #log > .user { margin-left:auto; white-space:pre-wrap }
@@ -70,6 +71,8 @@
       textarea { font:inherit; resize:none; color:inherit; background:none; border:0; outline:none;
         flex:1; min-width:0; padding:4px 7px; max-height:100px; field-sizing:content; overscroll-behavior:contain }
       #send { background:var(--ink); color:var(--bg) }
+      #send.stopping path { display:none }
+      #send.stopping::after { content:""; position:absolute; width:11px; height:11px; border-radius:2px; background:currentColor }
       #send:disabled { opacity:.3; cursor:default }
       svg { width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round }
     </style>
@@ -182,13 +185,18 @@
     box.style.left = clamp(x, innerWidth - width) + 'px'
   }
 
+  const horizontal = () => Array.from(log.querySelectorAll('pre,.table-scroll,.katex'))
   function close() {
+    if (branch) clearTimeout(markClick)
+    replyMarks.clear()
+    CSS.highlights.delete('waitwhat-reply')
     endMove()
     clearTimeout(timer)
     clearTimeout(retry)
     if (branch) {
       branch.draft = input.value
       branch.scroll = log.scrollTop
+      branch.horizontal = horizontal().map(el=>el.scrollLeft)
       let top = branch
       while (top.parent) top = top.parent
       top.resume = branch === top ? null : branch
@@ -240,16 +248,14 @@
     root.getSelection()?.removeAllRanges()
     getSelection()?.removeAllRanges()
     place()
-    log.scrollTop = item.scroll ?? log.scrollHeight
     input.focus({preventScroll:true})
+    log.scrollTop = item.scroll ?? log.scrollHeight
+    if (item.horizontal) horizontal().forEach((el,i)=>el.scrollLeft = item.horizontal[i] || 0)
+    markReplies(item)
   }
 
   document.addEventListener('click', event => {
-    if (!saved.size || event.target === host || !press ||
-        Math.hypot(event.clientX-press.x,event.clientY-press.y) > 4 ||
-        !event.isTrusted || event.button !== 0 || event.detail !== 1 ||
-        event.shiftKey || event.ctrlKey || event.metaKey || event.altKey ||
-        event.target.closest('a,button,input,textarea,[contenteditable=true]') || event.defaultPrevented) return
+    if (!saved.size || event.target === host || !singleClick(event)) return
     mark()
     for (const item of [...saved].reverse()) {
       if (!item.column.contains(event.target)) continue
@@ -338,6 +344,55 @@
   }
 
   // Children belong to the parent answer, never to the main page's Range registry.
+  // A new render replaces the text nodes. Rebuild ranges from UTF-16 offsets.
+  const replyMarks = new Map()
+  function markReplies(item) {
+    for (const child of item.children?.values() || []) {
+      if (!child.history.length && !child.draft?.trim()) continue
+      const {index,offset,original} = child.source
+      const row = log.children[index]
+      if (!row || row.textContent.slice(offset,offset+original.length) !== original) continue
+      const walker = document.createTreeWalker(row,NodeFilter.SHOW_TEXT)
+      const range = new Range()
+      let pos = 0
+      for (let text; (text=walker.nextNode()); ) {
+        const end = pos + text.length
+        if (pos <= offset && offset < end) range.setStart(text,offset-pos)
+        if (end >= offset+original.length) {
+          range.setEnd(text,offset+original.length-pos)
+          replyMarks.set(range,child)
+          break
+        }
+        pos = end
+      }
+    }
+    if (replyMarks.size) CSS.highlights.set('waitwhat-reply',new Highlight(...replyMarks.keys()))
+  }
+
+  function singleClick(event) {
+    return event.isTrusted && event.button === 0 && event.detail === 1 && press &&
+      Math.hypot(event.clientX-press.x,event.clientY-press.y) <= 4 &&
+      !event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey &&
+      !event.target.closest('a,button,input,textarea,[contenteditable=true]') && !event.defaultPrevented
+  }
+
+  log.addEventListener('click',event=>{
+    if (!singleClick(event)) return
+    const row = event.target.closest('.assistant')
+    if (!row) return
+    for (const [range,child] of [...replyMarks].reverse()) {
+      if (!row.contains(range.startContainer)) continue
+      const hit = Array.from(range.getClientRects()).some(r=>
+        event.clientX >= r.left && event.clientX <= r.right && event.clientY >= r.top && event.clientY <= r.bottom)
+      if (!hit) continue
+      markClick = setTimeout(()=>{
+        if (branch === child.parent && root.getSelection()?.isCollapsed && !event.defaultPrevented)
+          show(child,anchor)
+      },300)
+      return
+    }
+  })
+
   function inspectReply() {
     if (!branch) return
     ask.hidden = true
@@ -364,7 +419,7 @@
       const children = parent.children ??= new Map()
       if (!children.has(key)) {
         const context = row.textContent.slice(Math.max(0,offset-480),offset+quote.length+480)
-        children.set(key,{parent,quote,context,history:[],column:parent.column,position:parent.position})
+        children.set(key,{parent,quote,context,source:{index,offset,original:range.toString()},history:[],column:parent.column,position:parent.position})
       }
       show(children.get(key),anchor)
     }
@@ -394,11 +449,17 @@
     return new Promise((resolve,reject)=>{
       const port = chrome.runtime.connect({name:'answer'})
       ports.add(port)
+      item.stop = () => {
+        ports.delete(port)
+        port.disconnect()
+        resolve({stopped:true,answer:item.partial})
+      }
       port.onDisconnect.addListener(()=>{
         ports.delete(port)
         reject(Error('Disconnected'))
       })
       port.onMessage.addListener(({delta,result})=>{
+        if (!ports.has(port)) return
         if (delta) {
           item.partial += delta
           if (!item.frame) item.frame = setTimeout(()=>{
@@ -450,14 +511,18 @@
     get('#notice').textContent = branch.pending ? '正在回答…' : branch.error || ''
     quick.hidden = !!branch.history.length || !!input.value
     input.readOnly = !!branch.pending && branch.provider?.id !== 'mock'
-    send.disabled = !!branch.pending || !input.value.trim()
+    const stopping = !!branch.pending
+    send.classList.toggle('stopping',stopping)
+    send.title = stopping ? '停止生成' : '发送追问'
+    send.setAttribute('aria-label',send.title)
+    send.disabled = !stopping && !input.value.trim()
   }
 
   function add(item, role, text) {
     const row = {role, text, provider:item.provider?.id || 'mock'}
     item.history.push(row)
-    item.scroll = null
     if (item !== branch) return
+    item.scroll = null
     render(row)
     sync()
     place()
@@ -489,7 +554,22 @@
         item.error = result.error
         throw Error()
       }
-      if (id === 'mock') await new Promise(resolve=>setTimeout(resolve,240))
+      if (id === 'mock' && !result.stopped) {
+        await new Promise(resolve=>{
+          const delay = setTimeout(resolve,240)
+          item.stop = () => {
+            clearTimeout(delay)
+            result.stopped = true
+            resolve()
+          }
+        })
+      }
+      if (result.stopped && !result.answer?.trim()) {
+        item.error = '已停止生成'
+        // A mock response allows typing while waiting. Keep a new draft intact.
+        if (item === branch && input.value) item.draft = input.value
+        throw Error()
+      }
       if (item === branch && item.partial) {
         const follow = log.scrollHeight - log.scrollTop - log.clientHeight < 30
         const scroll = log.scrollTop
@@ -507,12 +587,14 @@
       finishPartial(item)
       item.error ||= '连接中断，请刷新网页后重试。'
       item.history.pop()
-      item.draft = question
+      item.draft ||= question
       if (item === branch) {
         log.lastElementChild?.remove()
-        input.value = question
+        input.value = item.draft
         sync()
       }
+    } finally {
+      item.stop = null
     }
   }
 
@@ -524,7 +606,11 @@
 
   ask.onmousedown = event => event.preventDefault()
   get('#close').onclick = close
-  send.onclick = event => { if (event.isTrusted) submit() }
+  send.onclick = event => {
+    if (!event.isTrusted) return
+    if (branch?.pending) branch.stop?.()
+    else submit()
+  }
   input.oninput = sync
   root.addEventListener('keydown', event => {
     event.stopPropagation()

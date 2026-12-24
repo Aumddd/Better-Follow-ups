@@ -1,4 +1,4 @@
-# 0.5.4 实际架构
+# 0.6.0 实际架构
 
 - src/manifest.json 仅匹配 https://chatgpt.com/* 顶层页面。设置弹窗和后台工作线程共享 api.js。storage 权限保存本地配置，HTTPS 主机权限按需申请。
 - content.js 等待选区稳定 65 毫秒，按 Range 的首尾校验同一条回答。支持 data-message-author-role、data-message-role 的 assistant 值和 data-assistant-markdown-root。也会检查 data-turn、分离的发言标题和 Markdown 正文。无法确定发言者时，在对话页面回退到局部段落或选区所在元素，跳过可识别的用户消息和编辑区。依赖站点 DOM，改版时先核查这些标记。
@@ -14,3 +14,5 @@
 - 在 Shadow DOM 的完整助手回答中按消息位置、字符偏移和选文区分子支线。每层独立维护上下文、滚动位置、草稿和历史，复用同一浮窗。刷新清空整棵支线。
 - scripts/formatter.js 仅在公式渲染阶段处理白名单命令。缺失反斜杠时要求至少两个不同命令且含明确运算符。跳过文本命令和矩阵环境，不改写传给后续对话的原始回答。
 - Markdown 行内规则 han_strong 允许汉字与指定标点之间的双星号双向配对，交由 markdown-it 完成嵌套与配对，不改写原文。
+- 重新打开支线时按消息序号、UTF-16 偏移和原文重建 Range。Shadow DOM 内用独立的 waitwhat-reply 高亮，单击进入对应子层。关闭时清理高亮，记录日志纵向和各横向滚动容器的偏移。后台返回时保留离开的阅读位置。
+- 停止生成只断开当前支线的 Port，后台 onDisconnect 触发 AbortController。收到的片段作为本轮回答保留，空回答恢复输入，不自动重试。收起浮窗不会主动停止。
