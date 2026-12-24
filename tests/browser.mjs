@@ -53,6 +53,33 @@ try {
   console.log('PASS selection, context, follow-up, close, scroll and draft')
   await page.locator('b').click()
   await input.fill('父层草稿')
+  const marked = page.locator('b')
+  await marked.click()
+  await panel.waitFor({state:'detached'})
+  await page.evaluate(()=>{
+    document.addEventListener('copy',e=>{
+      window.copied = e.defaultPrevented ? null : getSelection().toString()
+      e.preventDefault() // Leave the system clipboard untouched.
+    })
+  })
+  for (const opened of [false,true]) {
+    if (opened) {
+      await marked.click()
+      assert.equal(await input.inputValue(),'父层草稿')
+    }
+    for (const gesture of [()=>select('b'),()=>marked.dblclick()]) {
+      await gesture()
+      await page.waitForTimeout(370)
+      const selected = await page.evaluate(()=>getSelection().toString())
+      assert.ok(selected.trim())
+      assert.equal(await panel.locator('section').isVisible(),opened)
+      await page.evaluate(()=>window.copied=null)
+      await page.keyboard.press('ControlOrMeta+c')
+      assert.equal(await page.evaluate(()=>window.copied),selected)
+    }
+  }
+  assert.equal(await page.locator('main').evaluate(el=>el.scrollTop),830)
+  console.log('PASS mark toggle, drag, double click and native copy event')
   for (let depth=0; depth<2; depth++) {
     await panel.locator('.assistant strong').waitFor()
     await select('waitwhat-panel .assistant strong')
@@ -62,6 +89,9 @@ try {
     await panel.getByText('解释一下').click()
     await panel.locator('.assistant').waitFor()
   }
+  await marked.click()
+  await panel.waitFor({state:'detached'})
+  await marked.click()
   await panel.locator('#back').click()
   assert.equal(await panel.locator('.assistant').count(),1)
   await panel.locator('#back').click()
@@ -199,7 +229,7 @@ try {
   await panel.locator('#close').click()
   await page.evaluate(()=>history.pushState({},'', '/c/third'))
   await page.locator('b').click()
-  await page.waitForTimeout(160)
+  await page.waitForTimeout(370)
   assert.equal(await panel.count(),0)
   console.log('PASS native menu, wide layout, shortcuts, isolated branches and route cleanup')
   assert.deepEqual(errors,[])

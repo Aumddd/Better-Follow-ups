@@ -1,9 +1,9 @@
-# 0.5.0 实际架构
+# 0.5.1 实际架构
 
 - src/manifest.json 仅匹配 https://chatgpt.com/* 顶层页面。设置弹窗和后台工作线程共享 api.js。storage 权限保存本地配置，HTTPS 主机权限按需申请。
 - content.js 等待选区稳定 65 毫秒，按 Range 的首尾校验同一条回答。支持 data-message-author-role、data-message-role 的 assistant 值和 data-assistant-markdown-root。也会检查 data-turn、分离的发言标题和 Markdown 正文。无法确定发言者时，在对话页面回退到局部段落或选区所在元素，跳过可识别的用户消息和编辑区。依赖站点 DOM，改版时先核查这些标记。
 - 点击入口才从本条消息截取选区前后各最多 480 个 UTF-16 码元。选文、上下文、支线历史只留在内存。mock.js 按术语、问题和轮次返回预设文本，用 240 毫秒延时模拟等待。
-- 开放式 Shadow DOM 隔离样式，不构成保密边界。选文和用户输入通过 textContent 写入。助手回答使用随包提供的 markdown-it 和 KaTeX 渲染为 HTML 和 MathML。关闭原始 HTML、远程图片和受信任 TeX 指令，链接只允许 HTTP(S)。支线历史保留源文本。浮窗固定定位，优先使用右侧 280–370 像素的空白，其次左侧，再按上下空间定位，历史内部滚动。聚焦使用 preventScroll，不回写主页面滚动位置。收起保留 Range、草稿、历史和滚动位置。marks.css 配合 CSS Custom Highlight 绘制虚线，按点击坐标匹配 Range。离开页面或路径变化时清空支线，已发出的请求不保证取消。
+- 开放式 Shadow DOM 隔离样式，不构成保密边界。选文和用户输入通过 textContent 写入。助手回答使用随包提供的 markdown-it 和 KaTeX 渲染为 HTML 和 MathML。关闭原始 HTML、远程图片和受信任 TeX 指令，链接只允许 HTTP(S)。支线历史保留源文本。浮窗固定定位，优先使用右侧 280–370 像素的空白，其次左侧，再按上下空间定位，历史内部滚动。聚焦使用 preventScroll，不回写主页面滚动位置。收起保留 Range、草稿、历史和滚动位置。marks.css 配合 CSS Custom Highlight 绘制虚线，按点击坐标匹配 Range。单击等待 300 毫秒，期间再次按下或产生选区则取消。按根支线判断收起或重开。离开页面或路径变化时清空支线，已发出的请求不保证取消。
 - tests/browser.mjs 在真实 Chromium 中加载扩展，拦截页面请求并返回固定 HTML。tests/live.mjs 独立验证在线页面，不由默认测试触发。
 - 标题栏通过 Pointer Events 捕获拖动。手动坐标和宽度仅在当前支线内存中保留，place 按视口限制位置，双击标题栏清除手动坐标。
 

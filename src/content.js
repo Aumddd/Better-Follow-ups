@@ -210,7 +210,9 @@
     else CSS.highlights.set('waitwhat-branch', new Highlight(...Array.from(saved, item => item.range)))
   }
 
+  let markClick, press
   function reset() {
+    clearTimeout(markClick)
     close()
     for (const port of ports) port.disconnect()
     ports.clear()
@@ -239,14 +241,28 @@
   }
 
   document.addEventListener('click', event => {
-    if (!saved.size || event.target === host || !getSelection()?.isCollapsed ||
+    if (!saved.size || event.target === host || !press ||
+        Math.hypot(event.clientX-press.x,event.clientY-press.y) > 4 ||
+        !event.isTrusted || event.button !== 0 || event.detail !== 1 ||
+        event.shiftKey || event.ctrlKey || event.metaKey || event.altKey ||
         event.target.closest('a,button,input,textarea,[contenteditable=true]') || event.defaultPrevented) return
     mark()
     for (const item of [...saved].reverse()) {
       if (!item.column.contains(event.target)) continue
       const rect = Array.from(item.range.getClientRects()).find(r =>
         event.clientX >= r.left && event.clientX <= r.right && event.clientY >= r.top && event.clientY <= r.bottom)
-      if (rect) return show(item.resume || item, rect)
+      if (!rect) continue
+      // Defer the first click so a second press can select a word normally.
+      markClick = setTimeout(() => {
+        if (!getSelection()?.isCollapsed || event.defaultPrevented) return
+        mark()
+        if (!saved.has(item)) return
+        let active = branch
+        while (active?.parent) active = active.parent
+        if (active === item) close()
+        else show(item.resume || item, rect)
+      }, 300)
+      return
     }
   })
 
@@ -520,6 +536,8 @@
     if (!branch && !dragging) timer = setTimeout(inspect, 65)
   }
   document.addEventListener('pointerdown', event => {
+    clearTimeout(markClick)
+    press = {x:event.clientX,y:event.clientY}
     if (event.target === host) return
     releasePoint = null
     dragging = true
@@ -532,7 +550,10 @@
     schedule()
   }, true)
   document.addEventListener('pointercancel', () => { dragging = false }, true)
-  document.addEventListener('selectionchange', schedule, true)
+  document.addEventListener('selectionchange', () => {
+    if (!getSelection()?.isCollapsed) clearTimeout(markClick)
+    schedule()
+  }, true)
   document.addEventListener('scroll', () => { if (!branch && !ask.hidden) schedule() }, true)
   window.addEventListener('resize', place)
   new ResizeObserver(place).observe(panel)
