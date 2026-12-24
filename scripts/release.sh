@@ -36,7 +36,7 @@ fi
 git push --atomic origin main "refs/tags/$tag"
 gh release create "$tag" "$zip" --repo "$repo" --verify-tag --title "$tag · WaitWhat" --notes "$notes
 
-下载 $zip，解压后在 Chrome 扩展管理页加载含 manifest.json 的文件夹，再刷新 ChatGPT。"
+下载 ${zip}，解压后在 Chrome 扩展管理页加载含 manifest.json 的文件夹，再刷新 ChatGPT。"
 for ref in refs/heads/main "refs/tags/$tag"; do
   [[ "$(git ls-remote origin "$ref" | cut -f1)" == "$sha" ]]
 done
