@@ -1,6 +1,27 @@
 import MarkdownIt from 'markdown-it'
 import katex from 'katex'
 
+// Only repair recognizable groups of math commands inside a formula.
+// Preserve TeX text, named operators and environments where \\ separates rows.
+const symbols = new Set(('alpha beta gamma delta epsilon varepsilon zeta eta theta vartheta iota kappa lambda mu nu xi pi rho sigma tau upsilon phi varphi chi psi omega Gamma Delta Theta Lambda Xi Pi Sigma Upsilon Phi Psi Omega nabla partial infty leftarrow rightarrow Leftarrow Rightarrow mapsto cdot times div pm leq geq neq approx sum prod int').split(' '))
+
+function normalizeMath(source) {
+  if (/\\(?:begin|end|text\w*|operatorname|mathrm|mathbf|mathit|mathtt|mathsf|verb)\b/.test(source)) return source
+  const words = /(?<!\\)(\\*)([a-zA-Z]+)/g
+  const missing = new Set()
+  for (const [,slashes,name] of source.matchAll(words)) {
+    if (!slashes && symbols.has(name)) missing.add(name)
+  }
+  // A pair of variable names alone is ambiguous. Require an operator too.
+  const repairMissing = missing.size >= 2 && [...missing].some(name=>
+    /^(?:leftarrow|rightarrow|Leftarrow|Rightarrow|mapsto|nabla|partial|cdot|times|leq|geq|neq|approx)$/.test(name))
+  return source.replace(words,(word,slashes,name)=>{
+    if (!symbols.has(name)) return word
+    if (slashes.length === 2 || (!slashes && repairMissing)) return '\\'+name
+    return word
+  })
+}
+
 let parser
 function createParser() {
   const md = new MarkdownIt({html:false, breaks:true, linkify:false, maxNesting:24})
@@ -45,7 +66,7 @@ function createParser() {
   md.renderer.rules.formula = (tokens,i) => {
     const {content,meta} = tokens[i]
     try {
-      return katex.renderToString(content,{
+      return katex.renderToString(normalizeMath(content),{
         output:'mathml',displayMode:meta.display,trust:false,strict:'ignore',
         maxExpand:200,maxSize:10,throwOnError:true
       })

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "WaitWhat · 更好的插嘴",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "description": "在 ChatGPT 回答中选中文字，原地追问。支持自带 API Key 或本地模拟。",
   "action": {"default_popup": "settings.html", "default_title": "WaitWhat · API 设置"},
   "background": {"service_worker": "worker.js"},

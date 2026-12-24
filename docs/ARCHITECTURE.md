@@ -1,4 +1,4 @@
-# 0.5.2 实际架构
+# 0.5.3 实际架构
 
 - src/manifest.json 仅匹配 https://chatgpt.com/* 顶层页面。设置弹窗和后台工作线程共享 api.js。storage 权限保存本地配置，HTTPS 主机权限按需申请。
 - content.js 等待选区稳定 65 毫秒，按 Range 的首尾校验同一条回答。支持 data-message-author-role、data-message-role 的 assistant 值和 data-assistant-markdown-root。也会检查 data-turn、分离的发言标题和 Markdown 正文。无法确定发言者时，在对话页面回退到局部段落或选区所在元素，跳过可识别的用户消息和编辑区。依赖站点 DOM，改版时先核查这些标记。
@@ -12,3 +12,4 @@
 
 - 每次追问创建独立的 runtime.Port。后台解码 SSE，逐段转发正文，浮窗约每 55 毫秒更新一次。收到结束标志后提交完整回答，意外断流恢复问题。普通 JSON 可直接显示。设置页测试共享请求函数，仅提交一条固定用户消息。
 - 在 Shadow DOM 的完整助手回答中按消息位置、字符偏移和选文区分子支线。每层独立维护上下文、滚动位置、草稿和历史，复用同一浮窗。刷新清空整棵支线。
+- scripts/formatter.js 仅在公式渲染阶段处理白名单命令。缺失反斜杠时要求至少两个不同命令且含明确运算符。跳过文本命令和矩阵环境，不改写传给后续对话的原始回答。

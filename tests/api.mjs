@@ -124,11 +124,16 @@ try {
   assert.equal(last.url,'https://example.org/v1/chat/completions')
   assert.equal(last.body.messages.length,3)
   assert.equal(last.auth,'Bearer another-test')
+  const update = 'theta leftarrow theta - eta nabla J(theta)'
+  const variants = [0,1,2].map(n=>'$'+update.replace(/theta|leftarrow|eta|nabla/g,name=>'\\'.repeat(n)+name)+'$')
   const rich = [
     '## 参数更新', '**目标**是让损失 $x^2$ 变小。\n第 1 次预测为 \\(y_1\\) 。','',
     '$$w_{t+1}=w_t-\\eta \\frac{\\partial L}{\\partial w}$$','',
     '$$\\theta \\leftarrow \\theta - \\eta \\nabla_{\\theta} L$$','',
     '$$'+ 'x_i+'.repeat(35)+'1$$','',
+    ...variants, '',
+    '$theta$ 和 $\\text{theta leftarrow eta}$','',
+    '$$\\begin{matrix}a&b\\\\theta&d\\end{matrix}$$','',
     '- 学习率决定步幅','- 使用 `step()`','',
     '> 先试一小步。','','| 参数 | 解释 |','| --- | --- |','| w | 当前权重 |','',
     '```js','const s = "$not_math$" // '+ 'x'.repeat(100),'```','',
@@ -145,7 +150,7 @@ try {
   for (const selector of ['h2','strong','pre code','blockquote','mfrac','msup','msub']) {
     assert.ok(await formatted.locator(selector).count(),selector)
   }
-  assert.equal(await formatted.locator('math').count(),6)
+  assert.equal(await formatted.locator('math').count(),12)
   assert.equal(await formatted.locator('img,script,pre math').count(),0)
   assert.equal(await formatted.locator('a').count(),1)
   assert.equal(await formatted.locator('a').getAttribute('rel'),'noopener noreferrer')
@@ -161,7 +166,13 @@ try {
   assert.ok(await formatted.locator('table').evaluate(el=>getComputedStyle(el).color === getComputedStyle(el.closest('.assistant')).color))
   assert.ok(await formatted.evaluate(el=>Math.abs(el.getBoundingClientRect().top-el.parentElement.getBoundingClientRect().top)<2))
   const formulas = formatted.locator('.katex')
-  assert.equal(await formulas.count(),6)
+  assert.equal(await formulas.count(),12)
+  // Exclude the raw TeX annotation. Test the actual visible MathML symbols.
+  const visibleMath = await formulas.locator('semantics > :first-child').allTextContents()
+  assert.deepEqual(visibleMath.slice(5,8),Array(3).fill('θ←θ−η∇J(θ)'))
+  assert.equal(visibleMath[8],'theta')
+  assert.match(visibleMath[9].replaceAll('\u00a0',' '),/theta leftarrow eta/)
+  assert.equal(await formulas.nth(10).locator('mtr').count(),2)
   assert.ok(await formulas.evaluateAll(nodes=>nodes.every(el=>
     getComputedStyle(el).overflowY === 'hidden' && el.scrollHeight === el.clientHeight
   )), 'inline and display math fit vertically')
@@ -174,6 +185,25 @@ try {
   }), 'wide math scrolls horizontally')
   await ui.locator('section.dark').screenshot({path:'test-results/rich.png'})
   console.log('PASS Markdown, math, literal code, links, isolated scrolling and reopen')
+  await worker.evaluate(()=>{
+    globalThis.fetch=async ()=>new Response(new ReadableStream({start(controller){
+      const send=text=>controller.enqueue(new TextEncoder().encode(
+        'data: '+JSON.stringify({choices:[{delta:{content:text}}]})+'\n\n'))
+      send('按 $\\\\the')
+      send('ta \\\\leftarrow \\\\theta - \\\\eta \\\\nabla J(\\\\theta)$ 更新参数')
+      globalThis.finishStream=()=>{
+        controller.enqueue(new TextEncoder().encode('data: [DONE]\n\n'))
+        controller.close()
+      }
+    }}),{headers:{'Content-Type':'text/event-stream'}})
+  })
+  await ask('流式公式')
+  const symbols = 'semantics > :first-child'
+  assert.equal(await ui.locator('.partial').locator(symbols).textContent(),'θ←θ−η∇J(θ)')
+  await worker.evaluate(()=>finishStream())
+  await ui.locator('.partial').waitFor({state:'detached'})
+  assert.equal(await formatted.locator(symbols).textContent(),'θ←θ−η∇J(θ)')
+  console.log('PASS streamed math commands, variable names and matrix rows')
   await worker.evaluate(()=>{
     globalThis.fetch=async ()=>new Response('data: {"choices":[{"delta":{"content":"半截"}}]}\n\n',
       {headers:{'Content-Type':'text/event-stream'}})
