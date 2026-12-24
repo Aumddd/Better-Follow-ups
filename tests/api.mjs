@@ -20,6 +20,10 @@ try {
   await settings.goto(new URL('settings.html',worker.url()).href)
   await settings.evaluate(()=>{
     window.fetch=async (url,opts)=>{
+      if(url.endsWith('/chat/completions')) {
+        window.probe=JSON.parse(opts.body)
+        return new Response('data: {"choices":[{"delta":{"content":"OK"}}]}\r\n\r\ndata: [DONE]\r\n\r\n',{headers:{'Content-Type':'text/event-stream'}})
+      }
       if(url!=='https://api.deepseek.com/models' || opts.headers.Authorization!=='Bearer test-only') return new Response('',{status:401})
       return Response.json({data:[{id:'deepseek-flash'}]})
     }
@@ -33,10 +37,25 @@ try {
   await save('test-only')
   await settings.getByText(/验证成功/).waitFor()
   assert.equal(await settings.inputValue('#key'),'')
+  await settings.click('#test')
+  await settings.getByText(/收到流式回答 OK/).waitFor()
+  assert.deepEqual(await settings.evaluate(()=>probe.messages),[{role:'user',content:'只回复 OK'}])
   await worker.evaluate(()=>{
     globalThis.calls=[]
     globalThis.fetch=async (url,opts)=>{
       calls.push({url,body:JSON.parse(opts.body),auth:opts.headers.Authorization,redirect:opts.redirect})
+      if(calls.length===1) return new Response(new ReadableStream({start(controller){
+        const encode=text=>new TextEncoder().encode('data: '+JSON.stringify({choices:[{delta:{content:text}}]})+'\r\n\r\n')
+        const first=encode('接口测试')
+        const cut=first.findIndex(byte=>byte>127)+1
+        controller.enqueue(first.slice(0,cut))
+        controller.enqueue(first.slice(cut))
+        globalThis.finishStream=()=>{
+          controller.enqueue(encode('回答1'))
+          controller.enqueue(new TextEncoder().encode('data: [DONE]\n\n'))
+          controller.close()
+        }
+      }}),{headers:{'Content-Type':'text/event-stream'}})
       if(calls.length===3) return new Response('',{status:402})
       return Response.json({choices:[{message:{content:'接口测试回答'+calls.length}}]})
     }
@@ -49,7 +68,7 @@ try {
   await ui.locator('#ask').click()
   await ui.getByText('DeepSeek Flash').waitFor()
   await ui.locator('textarea').fill('保留支线草稿')
-  assert.equal(await ui.locator('header button').count(),1)
+  assert.equal(await ui.locator('header button:visible').count(),1)
   assert.equal(await ui.locator('header #close').count(),1)
   assert.equal(await ui.getByText('API 设置').count(),0)
   assert.equal(manifest.action.default_popup,'settings.html')
@@ -69,6 +88,8 @@ try {
   await ui.locator('textarea').fill('')
   console.log('PASS minimal header, toolbar settings, isolated key portal and draft preservation')
   await ui.getByText('解释一下').click()
+  await ui.locator('.partial').getByText('接口测试').waitFor()
+  await worker.evaluate(()=>finishStream())
   await ui.getByText('接口测试回答1').waitFor()
   const ask=async q=>{
     await ui.locator('textarea').fill(q)
@@ -80,6 +101,7 @@ try {
   await ui.getByText(/余额不足/).waitFor()
   assert.equal(await ui.locator('textarea').inputValue(),'失败时保留')
   const calls=await worker.evaluate(()=>calls)
+  assert.equal(calls[0].body.stream,true)
   assert.equal(calls[1].auth,'Bearer test-only')
   assert.equal(calls[1].redirect,'error')
   assert.equal(calls[1].url,'https://api.deepseek.com/chat/completions')
@@ -138,6 +160,15 @@ try {
   assert.ok(await formatted.evaluate(el=>Math.abs(el.getBoundingClientRect().top-el.parentElement.getBoundingClientRect().top)<2))
   await ui.locator('section.dark').screenshot({path:'test-results/rich.png'})
   console.log('PASS Markdown, math, literal code, links, isolated scrolling and reopen')
+  await worker.evaluate(()=>{
+    globalThis.fetch=async ()=>new Response('data: {"choices":[{"delta":{"content":"半截"}}]}\n\n',
+      {headers:{'Content-Type':'text/event-stream'}})
+  })
+  await ask('中断后保留')
+  await ui.getByText(/回答中断/).waitFor()
+  assert.equal(await ui.locator('textarea').inputValue(),'中断后保留')
+  assert.equal(await ui.locator('.partial').count(),0)
+  console.log('PASS streaming, UTF-8 split, JSON fallback and interruption')
   await settings.click('#remove')
   await settings.getByText('已移除密钥。').waitFor()
   assert.deepEqual(await settings.evaluate(()=>chrome.storage.local.get()),{})
@@ -147,6 +178,11 @@ try {
   await ask('不联网')
   await ui.getByText(/当前没有连接 AI/).waitFor()
   assert.equal(await worker.evaluate(()=>calls.length),4)
+  await page.reload()
+  await page.locator('b').click()
+  assert.equal(await ui.count(),0)
+  assert.equal(await page.evaluate(()=>CSS.highlights.has('waitwhat-branch')),false)
+  console.log('PASS reload clears branches and marks')
   console.log('PASS settings, validation, multi-turn, failures, provider isolation, remove and mock fallback')
 } finally {
   await ctx?.close()

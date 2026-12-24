@@ -34,6 +34,10 @@
   </details>
   <p>密钥仅存本机，未加密。提问时会将选文、附近原文和近期支线对话发给所选服务，按其标准计费。请只使用可信地址。</p>
   <button id="save">验证并保存</button>
+  <div id="probe" hidden>
+    <p>测试仅向已保存的接口发送一次「只回复 OK」，可能产生少量费用。</p>
+    <button type="button" id="test">测试已保存的 API</button>
+  </div>
   <button id="remove" type="button" hidden>移除密钥，恢复模拟回答</button>
   <output role="status"></output>
 </form>

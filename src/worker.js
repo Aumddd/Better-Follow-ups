@@ -1,6 +1,6 @@
 importScripts('api.js')
 
-async function handle(msg) {
+async function handle(msg,onText,signal) {
   await ready
   const {config} = await chrome.storage.local.get('config')
   const mode = config ? (config.base === defaults.base ? 'DeepSeek Flash' : new URL(config.base).hostname) : '模拟回答'
@@ -13,12 +13,30 @@ async function handle(msg) {
     {role:'user',content:JSON.stringify({选文:msg.quote,附近原文:msg.context})},
     ...msg.history
   ]
-  try { return {id,mode,answer:await request(config,messages)} }
+  try { return {id,mode,answer:await request(config,messages,onText,signal)} }
   catch (error) { return {id,mode,error:explain(error)} }
 }
 
 chrome.runtime.onMessage.addListener((msg,sender,respond)=>{
-  if (sender.origin !== 'https://chatgpt.com' || !['mode','ask'].includes(msg?.type)) return
+  if (sender.origin !== 'https://chatgpt.com' || msg?.type !== 'mode') return
   handle(msg).then(respond,()=>respond({error:'无法读取配置，请重新加载插件。'}))
   return true
+})
+
+// A separate port keeps simultaneous branches and tabs independent.
+chrome.runtime.onConnect.addListener(port=>{
+  if (port.name !== 'answer' || port.sender.origin !== 'https://chatgpt.com') return port.disconnect()
+  const controller = new AbortController()
+  port.onDisconnect.addListener(()=>controller.abort())
+  async function start(msg) {
+    port.onMessage.removeListener(start)
+    const timeout = setTimeout(()=>controller.abort(new DOMException('Timeout','TimeoutError')),90000)
+    try {
+      const result = await handle(msg,delta=>port.postMessage({delta}),controller.signal)
+      port.postMessage({result})
+    } catch {
+      if (!controller.signal.aborted) port.postMessage({result:{error:'连接中断，请重试。'}})
+    } finally { clearTimeout(timeout) }
+  }
+  port.onMessage.addListener(start)
 })

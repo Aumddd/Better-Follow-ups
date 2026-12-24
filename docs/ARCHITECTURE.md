@@ -1,4 +1,4 @@
-# 0.4.1 实际架构
+# 0.5.0 实际架构
 
 - src/manifest.json 仅匹配 https://chatgpt.com/* 顶层页面。设置弹窗和后台工作线程共享 api.js。storage 权限保存本地配置，HTTPS 主机权限按需申请。
 - content.js 等待选区稳定 65 毫秒，按 Range 的首尾校验同一条回答。支持 data-message-author-role、data-message-role 的 assistant 值和 data-assistant-markdown-root。也会检查 data-turn、分离的发言标题和 Markdown 正文。无法确定发言者时，在对话页面回退到局部段落或选区所在元素，跳过可识别的用户消息和编辑区。依赖站点 DOM，改版时先核查这些标记。
@@ -7,5 +7,8 @@
 - tests/browser.mjs 在真实 Chromium 中加载扩展，拦截页面请求并返回固定 HTML。tests/live.mjs 独立验证在线页面，不由默认测试触发。
 - 标题栏通过 Pointer Events 捕获拖动。手动坐标和宽度仅在当前支线内存中保留，place 按视口限制位置，双击标题栏清除手动坐标。
 
-- settings.html / settings.js 管理可选密钥，chrome.storage.local 限制 TRUSTED_CONTEXTS。DeepSeek 保存时 GET /models，自定义兼容地址首次提问验证。worker.js 仅接收 chatgpt.com 扩展脚本消息，按本机配置 POST /chat/completions，不跟随重定向。选文、上下文与最近 12 条同配置历史由内容脚本组装，配置 ID 用于防止换源误发。28 秒超时，不自动重试。
+- settings.html / settings.js 管理可选密钥，chrome.storage.local 限制 TRUSTED_CONTEXTS。DeepSeek 保存时 GET /models，自定义兼容地址首次提问验证。worker.js 仅接收 chatgpt.com 扩展脚本消息，按本机配置 POST /chat/completions，不跟随重定向。选文、上下文与最近 12 条同配置历史由内容脚本组装，配置 ID 用于防止换源误发。对话请求 90 秒超时，不自动重试。
 - API 设置仅从 Chrome 工具栏的扩展弹窗打开。获取密钥链接来自 [DeepSeek 文档](https://api-docs.deepseek.com/)，使用新标签页并隔离 opener，不传选文或配置。
+
+- 每次追问创建独立的 runtime.Port。后台解码 SSE，逐段转发正文，浮窗约每 55 毫秒更新一次。收到结束标志后提交完整回答，意外断流恢复问题。普通 JSON 可直接显示。设置页测试共享请求函数，仅提交一条固定用户消息。
+- 在 Shadow DOM 的完整助手回答中按消息位置、字符偏移和选文区分子支线。每层独立维护上下文、滚动位置、草稿和历史，复用同一浮窗。刷新清空整棵支线。

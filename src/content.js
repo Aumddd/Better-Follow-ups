@@ -18,7 +18,7 @@
       button { background:transparent; color:inherit; font:inherit; border:none; border-radius:99px;
         display:flex; align-items:center; justify-content:center; cursor:pointer; width:30px; height:30px; padding:0 }
       button:hover,#ask:hover { background:var(--soft) }
-      #ask { width:auto; height:34px; font-weight:500; gap:6px; padding:0 13px }
+      #ask { z-index:1; width:auto; height:34px; font-weight:500; gap:6px; padding:0 13px }
       section { display:flex; flex-direction:column; border-radius:20px; padding:12px;
         width:min(370px,100vw - 20px); max-height:min(460px,100vh - 20px) }
       header { display:flex; align-items:center; gap:8px; padding-left:5px; flex:none }
@@ -37,28 +37,28 @@
       #log { overflow:auto; overscroll-behavior:contain; scrollbar-width:thin }
       #log > * { overflow-wrap:anywhere; margin:0 5px 14px }
       #log > .user { margin-left:auto; white-space:pre-wrap }
-      .assistant { line-height:1.7; min-width:0 }
-      .assistant :is(p,ul,ol,blockquote,pre,.table-scroll,.katex-display) { margin:9px 0 }
-      .assistant :is(h1,h2,h3,h4,h5,h6) { margin:14px 0 5px; font-size:1.06em; font-weight:650; line-height:1.45 }
-      .assistant :is(h1,h2) { font-size:1.15em }
-      .assistant :is(ul,ol) { padding-left:1.55em }
-      .assistant li + li { margin-top:4px }
-      .assistant blockquote { border-left:3px solid var(--line); padding-left:10px; color:var(--sub) }
-      .assistant hr { border:0; border-top:1px solid var(--line); margin:14px 0 }
-      .assistant a { color:inherit; text-underline-offset:3px }
-      .assistant code { background:var(--soft); border-radius:5px; padding:2px 4px; font:0.91em/1.6 ui-monospace,monospace }
-      .assistant :is(pre,.table-scroll,.katex-display) { display:block; overflow-x:auto; scrollbar-width:thin }
-      .assistant pre { padding:10px 12px; background:var(--soft); border-radius:10px; white-space:pre }
-      .assistant pre code { padding:0; background:none }
-      .assistant table { color:inherit; border-collapse:collapse; font-size:13px; min-width:100%; overflow-wrap:normal }
-      .assistant :is(td,th) { padding:5px 8px; border:1px solid var(--line); white-space:nowrap }
-      .assistant th { background:var(--soft) }
-      .assistant .katex { font-size:1.12em; display:inline-block; max-width:100%; overflow-x:auto; vertical-align:middle }
-      .assistant .katex:has(math[display="block"]) { display:block; padding:5px 0 }
-      .assistant math[display="block"] { margin:0 auto; width:max-content }
-      .assistant math { font-family:math; min-width:max-content }
-      .assistant > :first-child { margin-top:0 }
-      .assistant > :last-child { margin-bottom:0 }
+      :is(.assistant,.partial) { line-height:1.7; min-width:0 }
+      :is(.assistant,.partial) :is(p,ul,ol,blockquote,pre,.table-scroll,.katex-display) { margin:9px 0 }
+      :is(.assistant,.partial) :is(h1,h2,h3,h4,h5,h6) { margin:14px 0 5px; font-size:1.06em; font-weight:650; line-height:1.45 }
+      :is(.assistant,.partial) :is(h1,h2) { font-size:1.15em }
+      :is(.assistant,.partial) :is(ul,ol) { padding-left:1.55em }
+      :is(.assistant,.partial) li + li { margin-top:4px }
+      :is(.assistant,.partial) blockquote { border-left:3px solid var(--line); padding-left:10px; color:var(--sub) }
+      :is(.assistant,.partial) hr { border:0; border-top:1px solid var(--line); margin:14px 0 }
+      :is(.assistant,.partial) a { color:inherit; text-underline-offset:3px }
+      :is(.assistant,.partial) code { background:var(--soft); border-radius:5px; padding:2px 4px; font:0.91em/1.6 ui-monospace,monospace }
+      :is(.assistant,.partial) :is(pre,.table-scroll,.katex-display) { display:block; overflow-x:auto; scrollbar-width:thin }
+      :is(.assistant,.partial) pre { padding:10px 12px; background:var(--soft); border-radius:10px; white-space:pre }
+      :is(.assistant,.partial) pre code { padding:0; background:none }
+      :is(.assistant,.partial) table { color:inherit; border-collapse:collapse; font-size:13px; min-width:100%; overflow-wrap:normal }
+      :is(.assistant,.partial) :is(td,th) { padding:5px 8px; border:1px solid var(--line); white-space:nowrap }
+      :is(.assistant,.partial) th { background:var(--soft) }
+      :is(.assistant,.partial) .katex { font-size:1.12em; display:inline-block; max-width:100%; overflow-x:auto; vertical-align:middle }
+      :is(.assistant,.partial) .katex:has(math[display="block"]) { display:block; padding:5px 0 }
+      :is(.assistant,.partial) math[display="block"] { margin:0 auto; width:max-content }
+      :is(.assistant,.partial) math { font-family:math; min-width:max-content }
+      :is(.assistant,.partial) > :first-child { margin-top:0 }
+      :is(.assistant,.partial) > :last-child { margin-bottom:0 }
       .user { margin-left:auto; background:var(--soft); padding:7px 12px; border-radius:16px;
         max-width:86%; width:fit-content }
       footer { border:1px solid var(--line); border-radius:20px; display:flex; align-items:end; padding:6px; gap:6px }
@@ -71,7 +71,7 @@
     </style>
     <button id="ask" hidden><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 1-11 7.5L4 20l1.4-4.7A8 8 0 1 1 20 11Z"/></svg>追问</button>
     <section role="dialog" aria-label="支线追问" hidden>
-      <header title="拖动窗口，双击恢复自动定位"><strong>追问</strong><small>模拟回答</small>
+      <header title="拖动窗口，双击恢复自动定位"><button id="back" aria-label="返回上一层" title="返回上一层" hidden><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button><strong>追问</strong><small>模拟回答</small>
         <button id="close" aria-label="收起追问" title="收起追问"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </header>
       <blockquote></blockquote>
@@ -87,6 +87,7 @@
   const log = get('#log'), send = get('#send')
   const assistant = '[data-message-author-role="assistant"],[data-message-role="assistant"],[data-assistant-markdown-root]'
   const saved = new Set()
+  const ports = new Set()
   const quick = get('#quick')
   let branch, anchor, timer, retry, dragging = false
 
@@ -184,8 +185,11 @@
     if (branch) {
       branch.draft = input.value
       branch.scroll = log.scrollTop
-      if (branch.history.length || branch.draft.trim()) saved.add(branch)
-      else saved.delete(branch)
+      let top = branch
+      while (top.parent) top = top.parent
+      top.resume = branch === top ? null : branch
+      if (top.history.length || top.draft?.trim()) saved.add(top)
+      else saved.delete(top)
       mark()
     }
     ask.onclick = null
@@ -208,6 +212,8 @@
 
   function reset() {
     close()
+    for (const port of ports) port.disconnect()
+    ports.clear()
     saved.clear()
     mark()
   }
@@ -216,13 +222,16 @@
     close()
     mount()
     branch = item
+    get('#back').hidden = !item.parent
     anchor = rect
     get('blockquote').textContent = item.quote
     panel.hidden = false
     refreshMode(item)
     input.value = item.draft || ''
     for (const row of item.history) render(row)
+    paint(item)
     sync()
+    root.getSelection()?.removeAllRanges()
     getSelection()?.removeAllRanges()
     place()
     log.scrollTop = item.scroll ?? log.scrollHeight
@@ -237,7 +246,7 @@
       if (!item.column.contains(event.target)) continue
       const rect = Array.from(item.range.getClientRects()).find(r =>
         event.clientX >= r.left && event.clientX <= r.right && event.clientY >= r.top && event.clientY <= r.bottom)
-      if (rect) return show(item, rect)
+      if (rect) return show(item.resume || item, rect)
     }
   })
 
@@ -294,7 +303,7 @@
     ask.onclick = () => {
       const existing = [...saved].find(item => item.range.compareBoundaryPoints(Range.START_TO_START, range) === 0 &&
         item.range.compareBoundaryPoints(Range.END_TO_END, range) === 0)
-      if (existing) return show(existing, anchor)
+      if (existing) return show(existing.resume || existing, anchor)
       const prefix = document.createRange()
       prefix.selectNodeContents(message)
       prefix.setEnd(range.startContainer, range.startOffset)
@@ -306,6 +315,91 @@
     }
     place()
     retry = setTimeout(() => { if (!ask.hidden) place() }, 220)
+  }
+
+  // Children belong to the parent answer, never to the main page's Range registry.
+  function inspectReply() {
+    if (!branch) return
+    ask.hidden = true
+    const sel = root.getSelection()
+    if (!sel?.rangeCount || sel.isCollapsed) return
+    const range = sel.getRangeAt(0).cloneRange()
+    const node = range.startContainer
+    const row = (node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement).closest('.assistant')
+    const quote = sel.toString().trim()
+    if (!quote || !row || !row.contains(range.endContainer) || !log.contains(row)) return
+    const rect = Array.from(range.getClientRects()).filter(r=>r.width && r.height).at(-1)
+    if (!rect) return
+    const parent = branch
+    const index = Array.from(log.children).indexOf(row)
+    const prefix = document.createRange()
+    prefix.selectNodeContents(row)
+    prefix.setEnd(node,range.startOffset)
+    const offset = prefix.toString().length
+    const key = JSON.stringify([index,offset,quote])
+    ask.hidden = false
+    ask.style.left = clamp(rect.left,innerWidth-ask.offsetWidth)+'px'
+    ask.style.top = clamp(rect.bottom+42 < innerHeight ? rect.bottom+6 : rect.top-40,innerHeight-ask.offsetHeight)+'px'
+    ask.onclick = () => {
+      const children = parent.children ??= new Map()
+      if (!children.has(key)) {
+        const context = row.textContent.slice(Math.max(0,offset-480),offset+quote.length+480)
+        children.set(key,{parent,quote,context,history:[],column:parent.column,position:parent.position})
+      }
+      show(children.get(key),anchor)
+    }
+  }
+  log.addEventListener('pointerup',()=>requestAnimationFrame(inspectReply))
+  log.addEventListener('scroll',()=>{ if (branch) ask.hidden = true })
+  panel.addEventListener('pointerdown',()=>{ if (branch) ask.hidden = true })
+  get('#back').onclick = () => {
+    if (branch?.parent) show(branch.parent,anchor)
+  }
+
+  function paint(item) {
+    if (branch !== item || !item.partial) return
+    let row = get('.partial')
+    if (!row) {
+      row = document.createElement('div')
+      row.className = 'partial'
+      log.append(row)
+    }
+    const follow = !row.childNodes.length || log.scrollHeight - log.scrollTop - log.clientHeight < 30
+    waitWhatFormat.render(row,item.partial)
+    place()
+    if (follow) log.scrollTop = log.scrollHeight
+  }
+
+  function receive(item,msg) {
+    return new Promise((resolve,reject)=>{
+      const port = chrome.runtime.connect({name:'answer'})
+      ports.add(port)
+      port.onDisconnect.addListener(()=>{
+        ports.delete(port)
+        reject(Error('Disconnected'))
+      })
+      port.onMessage.addListener(({delta,result})=>{
+        if (delta) {
+          item.partial += delta
+          if (!item.frame) item.frame = setTimeout(()=>{
+            item.frame = null
+            paint(item)
+          },55)
+        } else if (result) {
+          ports.delete(port)
+          port.disconnect()
+          resolve(result)
+        }
+      })
+      port.postMessage(msg)
+    })
+  }
+
+  function finishPartial(item) {
+    clearTimeout(item.frame)
+    item.frame = null
+    item.partial = ''
+    if (branch === item) get('.partial')?.remove()
   }
 
   function render({role, text}) {
@@ -324,7 +418,7 @@
       if (item.provider?.id !== result.id) item.error = ''
       item.provider = result
       sync()
-    } catch { get('notice').textContent = '请刷新网页以加载新版插件。' }
+    } catch { get('#notice').textContent = '请刷新网页以加载新版插件。' }
   }
   window.addEventListener('focus', () => refreshMode(branch))
   chrome.runtime.onMessage.addListener(msg => {
@@ -358,8 +452,10 @@
     const item = branch
     if (!question || !item || item.pending) return
     input.value = ''
+    item.draft = ''
     item.pending = true
     item.error = ''
+    item.partial = ''
     const id = item.provider?.id || 'mock'
     add(item, 'user', question)
     input.focus({preventScroll:true})
@@ -367,17 +463,28 @@
       const history = item.history.slice(0,-1).filter(row => row.provider === id).slice(-12)
         .map(({role,text}) => ({role,content:text}))
       history.push({role:'user',content:question})
-      const result = await chrome.runtime.sendMessage({type:'ask',id,quote:item.quote,context:item.context,history})
+      const result = await receive(item,{type:'ask',id,quote:item.quote,context:item.context,history})
       if (result.id) item.provider = {id:result.id,mode:result.mode}
       if (result.error) {
         item.error = result.error
         throw Error()
       }
       if (id === 'mock') await new Promise(resolve=>setTimeout(resolve,240))
+      if (item === branch && item.partial) {
+        const follow = log.scrollHeight - log.scrollTop - log.clientHeight < 30
+        const scroll = log.scrollTop
+        finishPartial(item)
+        item.pending = false
+        add(item,'assistant',result.answer)
+        log.scrollTop = follow ? log.scrollHeight : scroll
+        return
+      }
+      finishPartial(item)
       item.pending = false
       add(item, 'assistant', id === 'mock' ? mockReply(item) : result.answer)
     } catch {
       item.pending = false
+      finishPartial(item)
       item.error ||= '连接中断，请刷新网页后重试。'
       item.history.pop()
       item.draft = question

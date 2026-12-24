@@ -11,7 +11,7 @@ function display(config) {
   document.querySelector('details').open = !!custom
   key.placeholder = config ? '已保存 · 输入新密钥替换' : '粘贴 DeepSeek API Key'
   get('mode').textContent = !config ? '模拟回答' : custom ? '自定义 API' : 'DeepSeek Flash'
-  remove.hidden = !config
+  remove.hidden = get('probe').hidden = !config
   label()
 }
 function label() {
@@ -38,7 +38,7 @@ document.querySelector('form').onsubmit = async event => {
   let origin
   try { origin = originFor(config.base) }
   catch { return status.textContent='请使用不带参数的 HTTPS 地址。' }
-  save.disabled = remove.disabled = true
+  save.disabled = remove.disabled = get('test').disabled = true
   status.textContent='正在连接…'
   try {
     if (!await chrome.permissions.request({origins:[origin]})) throw Error('未授权，设置未更改。')
@@ -51,11 +51,26 @@ document.querySelector('form').onsubmit = async event => {
     status.textContent=verify ? '验证成功，可以回到 ChatGPT 追问了。' : '已保存，首次提问时验证接口。'
   } catch (error) {
     status.textContent=explain(error)
-  } finally { save.disabled = remove.disabled = false }
+  } finally { save.disabled = remove.disabled = get('test').disabled = false }
 }
 remove.onclick = async () => {
   await chrome.storage.local.remove('config')
   await revoke(current)
   display(null)
   status.textContent='已移除密钥。'
+}
+
+get('test').onclick = async event => {
+  if (!event.isTrusted || !current) return
+  save.disabled = remove.disabled = get('test').disabled = true
+  status.textContent = '正在测试已保存的模型…'
+  let chunks = 0
+  try {
+    const answer = await request(current,[{role:'user',content:'只回复 OK'}],()=>chunks++)
+    const format = chunks ? '流式' : '普通'
+    status.textContent = answer.trim() === 'OK'
+      ? '测试成功，收到'+format+'回答 OK。'
+      : '已收到'+format+'回答，但内容不是 OK。'
+  } catch (error) { status.textContent = explain(error) }
+  finally { save.disabled = remove.disabled = get('test').disabled = false }
 }
