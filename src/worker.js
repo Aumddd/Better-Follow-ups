@@ -1,10 +1,6 @@
 importScripts('api.js')
 
 async function handle(msg) {
-  if (msg.type === 'settings') {
-    await chrome.tabs.create({url:chrome.runtime.getURL('settings.html')})
-    return {opened:true}
-  }
   await ready
   const {config} = await chrome.storage.local.get('config')
   const mode = config ? (config.base === defaults.base ? 'DeepSeek Flash' : new URL(config.base).hostname) : '模拟回答'
@@ -22,7 +18,7 @@ async function handle(msg) {
 }
 
 chrome.runtime.onMessage.addListener((msg,sender,respond)=>{
-  if (sender.origin !== 'https://chatgpt.com' || !['mode','ask','settings'].includes(msg?.type)) return
+  if (sender.origin !== 'https://chatgpt.com' || !['mode','ask'].includes(msg?.type)) return
   handle(msg).then(respond,()=>respond({error:'无法读取配置，请重新加载插件。'}))
   return true
 })
