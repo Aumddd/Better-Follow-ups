@@ -76,7 +76,7 @@ function createParser() {
       if (/\d/.test(src[end+1])) return false
       // Accept padded inline expressions, but avoid pairing ordinary prices.
       const inner = src.slice(start,end)
-      if (inner !== inner.trim() && !/^\s+\S.*\s+$/.test(inner)) return false
+      if (inner !== inner.trim() && !/^\s+\S.*\s+$/.test(inner) && !/\\[a-zA-Z]+|[=^_]/.test(inner)) return false
       if (inner !== inner.trim() && !/[\\^_=+*/<>]|^[ \t]*[a-zA-Z][ \t]*$/.test(inner)) return false
     }
     if (!silent) {
@@ -87,14 +87,26 @@ function createParser() {
     state.pos = end+close.length
     return true
   })
+  const fence = md.renderer.rules.fence
+  md.renderer.rules.fence = (tokens,i,...args)=>{
+    const token = tokens[i]
+    if (token.info.trim() === 'math') {
+      const html = math(token.content,true)
+      if (html) return html+'\n'
+    }
+    return fence(tokens,i,...args)
+  }
   md.renderer.rules.formula = (tokens,i) => {
     const {content,meta} = tokens[i]
+    return math(content,meta.display) || escape(meta.raw)
+  }
+  function math(content,displayMode) {
     try {
       return katex.renderToString(normalizeMath(content),{
-        output:'mathml',displayMode:meta.display,trust:false,strict:'ignore',
+        output:'mathml',displayMode,trust:false,strict:'ignore',
         maxExpand:200,maxSize:10,throwOnError:true
       })
-    } catch { return escape(meta.raw) }
+    } catch { return null }
   }
   return md
 }
@@ -102,6 +114,24 @@ function createParser() {
 export function render(container,text) {
   try {
     parser ??= createParser()
-    container.innerHTML = parser.render(text)
+    const html = parser.render(text)
+    if (!container.firstChild) {
+      container.innerHTML = html
+      return
+    }
+    // Keep unchanged blocks mounted, including their selections and scroll offsets.
+    const next = document.createElement('template')
+    next.innerHTML = html
+    let old = container.firstChild
+    while (old && old.isEqualNode(next.content.firstChild)) {
+      old = old.nextSibling
+      next.content.firstChild.remove()
+    }
+    while (old) {
+      const node = old
+      old = old.nextSibling
+      node.remove()
+    }
+    container.append(next.content)
   } catch { container.textContent = text }
 }

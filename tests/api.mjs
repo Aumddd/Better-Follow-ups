@@ -89,7 +89,13 @@ try {
   console.log('PASS minimal header, toolbar settings, isolated key portal and draft preservation')
   await ui.getByText('解释一下').click()
   await ui.locator('.partial').getByText('接口测试').waitFor()
+  const draft=ui.locator('textarea')
+  await draft.fill('预先写好的下一问')
+  await draft.press('Enter')
+  assert.equal(await worker.evaluate(()=>calls.length),1)
   await worker.evaluate(()=>finishStream())
+  await ui.locator('.assistant').waitFor()
+  assert.equal(await draft.inputValue(),'预先写好的下一问')
   await ui.getByText('接口测试回答1').waitFor()
   const ask=async q=>{
     await ui.locator('textarea').fill(q)
@@ -191,6 +197,7 @@ try {
         'data: '+JSON.stringify({choices:[{delta:{content:text}}]})+'\n\n'))
       send('这句话的核心是区分**“算梯度”和“用梯度更新参数”*')
       send('*这两件事：\n\n- **反向传播（Backpropagation）**：算梯度\n- 用**「梯度下降」**更新参数\n\n')
+      globalThis.appendBlock=()=>send('\n\n补充内容')
       send('按 $\\\\the')
       send('ta \\\\leftarrow \\\\theta - \\\\eta \\\\nabla J(\\\\theta)$ 更新参数')
       globalThis.finishStream=()=>{
@@ -204,14 +211,20 @@ try {
   assert.equal(await ui.locator('.partial').locator(symbols).textContent(),'θ←θ−η∇J(θ)')
   const bold = ['“算梯度”和“用梯度更新参数”','反向传播（Backpropagation）','「梯度下降」']
   assert.deepEqual(await ui.locator('.partial strong').allTextContents(),bold)
+  const firstBlock = await ui.locator('.partial p').first().elementHandle()
+  await worker.evaluate(()=>appendBlock())
+  await ui.getByText('补充内容').waitFor()
+  assert.ok(await firstBlock.evaluate(el=>el.isConnected))
   await worker.evaluate(()=>finishStream())
   await ui.locator('.partial').waitFor({state:'detached'})
   assert.equal(await formatted.locator(symbols).textContent(),'θ←θ−η∇J(θ)')
+  assert.ok(await firstBlock.evaluate(el=>el.isConnected))
   assert.deepEqual(await formatted.locator('strong').allTextContents(),bold)
   assert.equal(await formatted.locator('p').first().textContent(),'这句话的核心是区分“算梯度”和“用梯度更新参数”这两件事：')
   await ui.locator('section.dark').screenshot({path:'test-results/strong.png'})
   await worker.evaluate(()=>{
     const content = [
+      '~~~math','\\frac{1}{2}','~~~','公式 $ x^2$ 和 $y_1 $',
       '这是**重点**（注），**仍然加粗**文字。',
       '看**（括号）**和**《书名》**这两处。',
       '行内 `区分**“原样”**这两件事`',
@@ -222,6 +235,7 @@ try {
   })
   await ask('标点和代码')
   await formatted.locator('pre').waitFor()
+  assert.equal(await formatted.locator('mfrac,msup,msub').count(),3)
   assert.deepEqual(await formatted.locator('strong').allTextContents(),['重点','仍然加粗','（括号）','《书名》'])
   assert.match(await formatted.innerText(),/区分\*\*“原样”\*\*这两件事/)
   assert.match(await formatted.innerText(),/区分\*\*“代码”\*\*这两件事/)
@@ -282,7 +296,9 @@ try {
   const stop=ui.getByRole('button',{name:'停止生成'})
   await ui.locator('.partial strong').waitFor()
   await ui.locator('section').screenshot({path:'test-results/stop.png'})
+  await draft.fill('停止后继续')
   await stop.click()
+  assert.equal(await draft.inputValue(),'停止后继续')
   await formatted.getByText('保留片段').waitFor()
   await ask('首字之前停止')
   await worker.evaluate(async()=>{
@@ -297,12 +313,23 @@ try {
   console.log('PASS stop before and after first token, both worker requests aborted')
 
   await worker.evaluate(()=>{
-    globalThis.fetch=async ()=>new Response('data: {"choices":[{"delta":{"content":"半截"}}]}\n\n',
-      {headers:{'Content-Type':'text/event-stream'}})
+    globalThis.fetch=async ()=>new Response(new ReadableStream({start(controller){
+      controller.enqueue(new TextEncoder().encode('data: {"choices":[{"delta":{"content":"半截"}}]}\n\n'))
+      globalThis.cutStream=()=>controller.close()
+    }}),{headers:{'Content-Type':'text/event-stream'}})
   })
   await ask('中断后保留')
+  await ui.locator('.partial').getByText('半截').waitFor()
+  await draft.fill('断流时写到一半')
+  await worker.evaluate(()=>cutStream())
   await ui.getByText(/回答中断/).waitFor()
-  assert.equal(await ui.locator('textarea').inputValue(),'中断后保留')
+  assert.equal(await formatted.innerText(),'半截')
+  assert.equal(await ui.locator('.user').last().innerText(),'中断后保留')
+  assert.equal(await draft.inputValue(),'断流时写到一半')
+  await ui.locator('#close').click()
+  await page.locator('b').click()
+  await formatted.getByText('半截').waitFor()
+  assert.equal(await draft.inputValue(),'断流时写到一半')
   assert.equal(await ui.locator('.partial').count(),0)
   console.log('PASS streaming, UTF-8 split, JSON fallback and interruption')
   await settings.click('#remove')

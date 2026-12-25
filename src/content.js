@@ -439,8 +439,9 @@
       row.className = 'partial'
       log.append(row)
     }
-    const follow = !row.childNodes.length || log.scrollHeight - log.scrollTop - log.clientHeight < 30
+    const follow = log.scrollHeight - log.scrollTop - log.clientHeight < 30
     waitWhatFormat.render(row,item.partial)
+    item.painted = item.partial
     place()
     if (follow) log.scrollTop = log.scrollHeight
   }
@@ -480,7 +481,7 @@
     clearTimeout(item.frame)
     item.frame = null
     item.partial = ''
-    if (branch === item) get('.partial')?.remove()
+    item.painted = ''
   }
 
   function render({role, text}) {
@@ -510,7 +511,6 @@
     get('small').textContent = branch.provider?.mode || '正在读取设置…'
     get('#notice').textContent = branch.pending ? '正在回答…' : branch.error || ''
     quick.hidden = !!branch.history.length || !!input.value
-    input.readOnly = !!branch.pending && branch.provider?.id !== 'mock'
     const stopping = !!branch.pending
     send.classList.toggle('stopping',stopping)
     send.title = stopping ? '停止生成' : '发送追问'
@@ -566,35 +566,39 @@
       }
       if (result.stopped && !result.answer?.trim()) {
         item.error = '已停止生成'
-        // A mock response allows typing while waiting. Keep a new draft intact.
-        if (item === branch && input.value) item.draft = input.value
         throw Error()
       }
-      if (item === branch && item.partial) {
-        const follow = log.scrollHeight - log.scrollTop - log.clientHeight < 30
-        const scroll = log.scrollTop
-        finishPartial(item)
+      if (!item.partial) {
         item.pending = false
-        add(item,'assistant',result.answer)
-        log.scrollTop = follow ? log.scrollHeight : scroll
-        return
+        add(item,'assistant',id === 'mock' ? mockReply(item) : result.answer)
       }
-      finishPartial(item)
-      item.pending = false
-      add(item, 'assistant', id === 'mock' ? mockReply(item) : result.answer)
     } catch {
-      item.pending = false
-      finishPartial(item)
-      item.error ||= '连接中断，请刷新网页后重试。'
-      item.history.pop()
-      item.draft ||= question
-      if (item === branch) {
-        log.lastElementChild?.remove()
-        input.value = item.draft
-        sync()
+      item.error ||= '连接中断，请稍后重试。'
+      if (!item.partial.trim()) {
+        item.pending = false
+        item.history.pop()
+        item.draft ||= question
+        if (item === branch) {
+          get('.partial')?.remove()
+          log.lastElementChild?.remove()
+          if (!input.value) input.value = item.draft
+          sync()
+        }
       }
     } finally {
       item.stop = null
+      // Commit the same row on completion, stop or transport failure.
+      if (item.partial.trim()) {
+        item.pending = false
+        item.history.push({role:'assistant',text:item.partial,provider:id})
+        if (item === branch) {
+          if (item.painted !== item.partial || !get('.partial')) paint(item)
+          get('.partial').className = 'assistant'
+          sync()
+          place()
+        }
+      }
+      finishPartial(item)
     }
   }
 
@@ -611,7 +615,10 @@
     if (branch?.pending) branch.stop?.()
     else submit()
   }
-  input.oninput = sync
+  input.oninput = () => {
+    branch.draft = input.value
+    sync()
+  }
   root.addEventListener('keydown', event => {
     event.stopPropagation()
     if (!event.isTrusted || event.isComposing || event.keyCode === 229) return
