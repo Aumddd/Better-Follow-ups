@@ -30,7 +30,7 @@
       section > blockquote { margin:8px 5px 12px; padding-left:10px; color:var(--sub); border-left:3px solid var(--line);
         overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:none }
       #quick { display:flex; gap:8px; margin:0 4px 12px; flex:none }
-      #quick button { border:1px solid var(--line); width:auto; padding:0 12px; font-size:13px }
+      #quick button { border:1px solid var(--line); width:auto; padding:3px 9px; height:auto; min-height:30px; font-size:13px }
       #notice { font-size:13px; color:var(--sub); padding:0 5px 8px; overflow-wrap:anywhere }
       #notice:empty { display:none }
       header small { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
@@ -95,8 +95,27 @@
   const assistant = '[data-message-author-role="assistant"],[data-message-role="assistant"],[data-assistant-markdown-root]'
   const saved = new Set()
   const ports = new Set()
-  const quick = get('#quick')
   let branch, anchor, timer, retry, dragging = false
+  const quick = get('#quick')
+  const {t} = wwLang
+  function translate(locale) {
+    host.lang = wwLang.set(locale)
+    ask.lastChild.textContent = get('header strong').textContent = t('追问')
+    panel.setAttribute('aria-label',t('追问'))
+    get('header').title=t('拖动窗口，双击恢复自动定位')
+    for (const [id,label] of [['#back','返回上一层'],['#close','收起追问']]) {
+      get(id).title=t(label)
+      get(id).setAttribute('aria-label',t(label))
+    }
+    quick.firstElementChild.textContent=t('解释一下')
+    quick.lastElementChild.textContent=t('举个例子')
+    input.placeholder=t('想问些什么？')
+    input.setAttribute('aria-label',wwLang.code==='zh-CN'?'问题':input.placeholder)
+    if (branch) sync()
+    if (host.isConnected) place()
+  }
+  translate()
+  chrome.runtime.sendMessage({type:'mode'}).then(r=>translate(r.locale)).catch(()=>{})
 
   function nativeMenu() {
     for (const button of document.querySelectorAll('button,[role="button"]')) {
@@ -530,20 +549,21 @@
       if (item.provider?.id !== result.id) item.error = ''
       item.provider = result
       sync()
-    } catch { get('#notice').textContent = '请刷新网页以加载新版插件。' }
+    } catch { get('#notice').textContent = t('请刷新网页以加载新版插件。') }
   }
   window.addEventListener('focus', () => refreshMode(branch))
   chrome.runtime.onMessage.addListener(msg => {
+    if (msg.type === 'language') translate(msg.language)
     if (msg.type === 'modeChanged') refreshMode(branch)
   })
 
   function sync() {
-    get('small').textContent = branch.provider?.mode || '正在读取设置…'
-    get('#notice').textContent = branch.pending ? '正在回答…' : branch.error || ''
+    get('small').textContent = t(branch.provider?.mode || '正在读取设置…')
+    get('#notice').textContent = t(branch.pending ? '正在回答…' : branch.error || '')
     quick.hidden = !!branch.history.length || !!input.value
     const stopping = !!branch.pending
     send.classList.toggle('stopping',stopping)
-    send.title = stopping ? '停止生成' : '发送追问'
+    send.title = t(stopping ? '停止生成' : '发送追问')
     send.setAttribute('aria-label',send.title)
     send.disabled = !stopping && !input.value.trim()
   }

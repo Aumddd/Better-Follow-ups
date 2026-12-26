@@ -1,4 +1,4 @@
-# 0.8.0 实际架构
+# 0.9.0 实际架构
 
 - src/manifest.json 仅匹配 ChatGPT、DeepSeek、豆包、Kimi、Gemini、Claude、千问（含 Qwen）、元宝、Grok、智谱清言和 Perplexity 的指定 HTTPS 顶层页面。设置弹窗和后台工作线程共享 api.js。storage 权限保存本地配置，HTTPS 主机权限按需申请。
 - content.js 等待选区稳定 65 毫秒，按 Range 的首尾校验同一条回答。支持 data-message-author-role、data-message-role 的 assistant 值和 data-assistant-markdown-root。也会检查 data-turn、分离的发言标题和 Markdown 正文。无法确定发言者时，在对话页面回退到局部段落或选区所在元素，跳过可识别的用户消息和编辑区。依赖站点 DOM，改版时先核查这些标记。
@@ -20,3 +20,5 @@
 - 生成中允许编辑草稿，pending 阻止重复发送。每次解析累计文本后复用未变化的前缀节点，只替换变化处及后续内容。生成结束复用最后一行，断流片段保留在当前支线历史。
 
 - 新增站点采用专用回答容器及明确的助手角色属性，排除用户消息、输入区和导航，不使用 ChatGPT 的段落回退。路径或常见会话 ID 参数变化时清空支线。网页来源与 API 服务互相独立。
+
+- i18n.js 为设置、内容脚本和后台共享的本地词表。受信任的扩展页面读写 storage.local.language。后台通过 mode 返回当前语言，并在设置变更后仅广播语言代码。模型语言随现有系统提示发送，不上传语言配置文件，不调用翻译服务。

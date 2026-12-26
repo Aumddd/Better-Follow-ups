@@ -1,5 +1,10 @@
 // Replace this boundary when a model provider is available.
 function mockReply({ quote, context, history }) {
+  if (wwLang.code !== 'zh-CN') {
+    if (/联邦学习|聯邦學習|federated learning|連合学習|연합 학습|aprendizaje federado|apprentissage fédéré|föderiertes lernen|aprendizado federado|федеративное обучение/i.test(quote)) return wwLang.t('联邦学习示例')
+    const gradient=/梯度下降|gradient descent|勾配降下|경사 하강|descenso de gradiente|descente de gradient|gradientenabstieg|descida do gradiente|градиентный спуск/i
+    return wwLang.t(gradient.test(quote)?'梯度下降示例':'演示')
+  }
   const topic = quote.length > 45 ? quote.slice(0, 45) + '…' : quote
   const question = history.at(-1).text
   const example = /例子|举例|比如|比喻|通俗|example/i.test(question)

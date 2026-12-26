@@ -20,6 +20,8 @@ const select = async selector => {
   await page.mouse.up()
 }
 try {
+  const worker=context.serviceWorkers()[0] || await context.waitForEvent('serviceworker')
+  await worker.evaluate(()=>chrome.storage.local.set({language:'zh-CN'}))
   await page.route('**/*', route => route.fulfill({contentType:'text/html',body:`
     <!doctype html><html lang="zh"><meta charset="utf-8"><style>body{font:18px/2 system-ui;margin:0 auto;width:80%}
     main{height:100vh;overflow:auto}article{padding:1000px 0}</style>

@@ -22,7 +22,7 @@ async function request(config, messages, onText, signal) {
   const response = await fetch(base+(messages ? '/chat/completions' : '/models'),options)
   if (!response.ok) {
     const errors = {401:'密钥无效，请检查 API Key。',402:'API 余额不足。',403:'无权使用该服务或模型。',404:'请检查接口地址和模型名称。',429:'请求过多或额度不足，请稍后再试。'}
-    throw Error(errors[response.status] || '接口请求失败（'+response.status+'）。')
+    throw Error(errors[response.status] || 'HTTP '+response.status)
   }
   if (onText && response.headers.get('content-type')?.includes('text/event-stream')) {
     return readStream(response, onText)

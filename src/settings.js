@@ -1,6 +1,39 @@
 const get = id => document.getElementById(id)
 const key = get('key'), base = get('base'), model = get('model')
 const save = get('save'), remove = get('remove'), status = document.querySelector('output')
+const {t} = wwLang
+const language = get('language')
+const fields = Object.entries({
+  'a':'获取 DeepSeek API Key ↗',
+  'summary':'其他兼容接口',
+  'details label':'API 基础地址',
+  'details label:nth-of-type(2)':'模型名称',
+  'details small':'接口说明',
+  'form > p':'隐私说明',
+  '#probe p':'测试说明',
+  '#test':'测试已保存的 API',
+  '#remove':'移除密钥，恢复模拟回答'
+}).map(([selector,id])=>{
+  const node=document.querySelector(selector).firstChild
+  return [node,node.textContent,id]
+})
+function localize() {
+  document.documentElement.lang=wwLang.code
+  document.title='WaitWhat · '+t('API 设置')
+  for (const [node,original,id] of fields) node.textContent=wwLang.code==='zh-CN'?original:t(id)
+  language.querySelector('span').textContent=wwLang.names[wwLang.code]
+  language.title=t('切换语言')
+  get('model').placeholder=t('模型名称')
+  updateLabels()
+}
+language.onclick=async()=>{
+  const codes=wwLang.codes
+  const next=codes[(codes.indexOf(wwLang.code)+1)%codes.length]
+  wwLang.set(next)
+  await chrome.storage.local.set({language:next})
+  status.textContent=''
+  localize()
+}
 let current
 function display(config) {
   current = config
@@ -9,16 +42,25 @@ function display(config) {
   base.value = custom ? config.base : ''
   model.value = custom ? config.model : ''
   document.querySelector('details').open = !!custom
-  key.placeholder = config ? '已保存 · 输入新密钥替换' : '粘贴 DeepSeek API Key'
-  get('mode').textContent = !config ? '模拟回答' : custom ? '自定义 API' : 'DeepSeek Flash'
+  updateLabels()
+}
+function updateLabels() {
+  const config=current
+  const custom=config && config.base !== defaults.base
+  key.placeholder=config?t('已保存 · 输入新密钥替换'):wwLang.code==='zh-CN'?'粘贴 DeepSeek API Key':'DeepSeek API Key'
+  get('mode').textContent = !config ? t('模拟回答') : custom ? t('自定义 API') : 'DeepSeek Flash'
   remove.hidden = get('probe').hidden = !config
   label()
 }
 function label() {
-  save.textContent = base.value.trim() || model.value.trim() ? '保存自定义接口' : '验证并保存'
+  save.textContent = base.value.trim() || model.value.trim() ? t('保存自定义接口') : t('验证并保存')
 }
 base.oninput = model.oninput = label
-ready.then(()=>chrome.storage.local.get('config')).then(({config})=>display(config))
+ready.then(()=>chrome.storage.local.get(['config','language'])).then(({config,language})=>{
+  wwLang.set(language)
+  display(config)
+  localize()
+})
 
 async function revoke(old, next) {
   const [tab] = await chrome.tabs.query({active:true,currentWindow:true})
@@ -29,17 +71,17 @@ async function revoke(old, next) {
 document.querySelector('form').onsubmit = async event => {
   event.preventDefault()
   const config = {...defaults,key:key.value.trim(),id:crypto.randomUUID()}
-  if (!/^[!-~]+$/.test(config.key)) return status.textContent='请粘贴有效的密钥。'
+  if (!/^[!-~]+$/.test(config.key)) return status.textContent=t('请粘贴有效的密钥。')
   if (base.value.trim() || model.value.trim()) {
-    if (!base.value.trim() || !model.value.trim()) return status.textContent='请同时填写基础地址和模型名称。'
+    if (!base.value.trim() || !model.value.trim()) return status.textContent=t('请同时填写基础地址和模型名称。')
     config.base = base.value.trim().replace(/\/+$/,'').replace(/\/chat\/completions$/,'')
     config.model = model.value.trim()
   }
   let origin
   try { origin = originFor(config.base) }
-  catch { return status.textContent='请使用不带参数的 HTTPS 地址。' }
+  catch { return status.textContent=t('请使用不带参数的 HTTPS 地址。') }
   save.disabled = remove.disabled = get('test').disabled = true
-  status.textContent='正在连接…'
+  status.textContent=t('正在连接…')
   try {
     if (!await chrome.permissions.request({origins:[origin]})) throw Error('未授权，设置未更改。')
     const verify = config.base === defaults.base
@@ -48,29 +90,27 @@ document.querySelector('form').onsubmit = async event => {
     await chrome.storage.local.set({config})
     await revoke(current,config)
     display(config)
-    status.textContent=verify ? '验证成功，可以回到对话页 追问了。' : '已保存，首次提问时验证接口。'
+    status.textContent=t(verify ? '验证成功，可以回到对话页追问了。' : '已保存，首次提问时验证接口。')
   } catch (error) {
-    status.textContent=explain(error)
+    status.textContent=t(explain(error))
   } finally { save.disabled = remove.disabled = get('test').disabled = false }
 }
 remove.onclick = async () => {
   await chrome.storage.local.remove('config')
   await revoke(current)
   display(null)
-  status.textContent='已移除密钥。'
+  status.textContent=t('已移除密钥。')
 }
 
 get('test').onclick = async event => {
   if (!event.isTrusted || !current) return
   save.disabled = remove.disabled = get('test').disabled = true
-  status.textContent = '正在测试已保存的模型…'
+  status.textContent=t('正在测试已保存的模型…')
   let chunks = 0
   try {
     const answer = await request(current,[{role:'user',content:'只回复 OK'}],()=>chunks++)
-    const format = chunks ? '流式' : '普通'
-    status.textContent = answer.trim() === 'OK'
-      ? '测试成功，收到'+format+'回答 OK。'
-      : '已收到'+format+'回答，但内容不是 OK。'
-  } catch (error) { status.textContent = explain(error) }
+    status.textContent=t(answer.trim() !== 'OK' ? '收到的回答不是 OK。' :
+      chunks ? '测试成功，收到流式回答 OK。' : '测试成功，收到普通回答 OK。')
+  } catch (error) { status.textContent=t(explain(error)) }
   finally { save.disabled = remove.disabled = get('test').disabled = false }
 }

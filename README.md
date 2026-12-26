@@ -2,11 +2,17 @@
 
 在 AI 长回答中遇到陌生概念时，选中文字，点击「追问」，在原文旁边继续问。关闭浮窗后接着读，主对话和输入框里的草稿保持原样。
 
-**v0.8.0 支持 11 个平台**，包括 [ChatGPT](https://chatgpt.com/)、[DeepSeek](https://chat.deepseek.com/)、[豆包](https://www.doubao.com/chat/)、[Kimi](https://www.kimi.com/)、[Gemini](https://gemini.google.com/app)、[Claude](https://claude.ai/)、[千问](https://www.qianwen.com/)（含 [Qwen](https://chat.qwen.ai/)）、[腾讯元宝](https://yuanbao.tencent.com/)、[Grok](https://grok.com/)、[智谱清言](https://chatglm.cn/) 和 [Perplexity](https://www.perplexity.ai/)。新增站点为首版适配，登录态回答结构仍待验证。
+**v0.9.0 支持 11 个平台**，包括 [ChatGPT](https://chatgpt.com/)、[DeepSeek](https://chat.deepseek.com/)、[豆包](https://www.doubao.com/chat/)、[Kimi](https://www.kimi.com/)、[Gemini](https://gemini.google.com/app)、[Claude](https://claude.ai/)、[千问](https://www.qianwen.com/)（含 [Qwen](https://chat.qwen.ai/)）、[腾讯元宝](https://yuanbao.tencent.com/)、[Grok](https://grok.com/)、[智谱清言](https://chatglm.cn/) 和 [Perplexity](https://www.perplexity.ai/)。新增站点为首版适配，登录态回答结构仍待验证。
 
 各站共用一个 API 配置，追问会发给设置中选择的服务，与正在阅读的网站无关。 默认本地模拟，「梯度下降」和「联邦学习」有预设讲解。
 
 ![早期版本在 ChatGPT 回答中对梯度下降进行两轮追问](docs/images/preview.png)
+
+## 切换语言
+
+打开 Chrome 工具栏里的 WaitWhat，点击设置底部的地球按钮。每点一次切到下一种语言，最后回到简体中文。顺序为简体中文 → English → 日本語 → 한국어 → Español → Français → Deutsch → Português → Русский → 繁體中文。
+
+首次使用跟随浏览器界面语言，未覆盖的语言默认英语。手动选择只存本机，所有网站共用。新追问会在原请求中指定默认回答语言，也可在问题中明确指定其他语言。切换时不会重新发送或翻译已有消息。模拟模式提供简短的本地示例。
 
 ## 安装到 Chrome
 

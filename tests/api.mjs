@@ -16,6 +16,7 @@ try {
     args:['--disable-extensions-except='+dir,'--load-extension='+dir]})
   ctx.setDefaultTimeout(5000)
   const worker=ctx.serviceWorkers()[0] || await ctx.waitForEvent('serviceworker')
+  await worker.evaluate(()=>chrome.storage.local.set({language:'zh-CN'}))
   const settings=await ctx.newPage()
   await settings.goto(new URL('settings.html',worker.url()).href)
   await settings.evaluate(()=>{
@@ -68,6 +69,23 @@ try {
   await ui.locator('#ask').click()
   await ui.getByText('DeepSeek Flash').waitFor()
   await ui.locator('textarea').fill('保留支线草稿')
+  await settings.fill('#key','unsaved-test')
+  for(const code of ['en','ja','ko','es','fr','de','pt','ru','zh-TW','zh-CN']){
+    await settings.click('#language')
+    await settings.waitForFunction(code=>document.documentElement.lang===code,code)
+    await page.waitForFunction(code=>document.querySelector('waitwhat-panel')?.lang===code,code)
+    assert.equal(await settings.inputValue('#key'),'unsaved-test')
+    assert.equal(await ui.locator('textarea').inputValue(),'保留支线草稿')
+    assert.equal(await ui.locator('#language').count(),0)
+    if(code==='en'){
+      assert.equal(await ui.locator('header strong').innerText(),'Ask')
+      assert.equal(await settings.innerText('#save'),'Verify and save')
+    }
+    if(code==='fr') await settings.screenshot({path:'test-results/language.png'})
+  }
+  await settings.reload()
+  await settings.getByText('简体中文').waitFor()
+  console.log('PASS language cycle, live update, drafts and persistence')
   assert.equal(await ui.locator('header button:visible').count(),1)
   assert.equal(await ui.locator('header #close').count(),1)
   assert.equal(await ui.getByText('API 设置').count(),0)
@@ -346,6 +364,10 @@ try {
     ['gemini.google.com/app/one','<model-response><message-content>TEXT</message-content></model-response>','<user-query>USER</user-query>'],
     ['claude.ai/chat/one','<div class="font-claude-response">TEXT</div>','<div data-testid="user-message">USER</div>']
   ]
+  await settings.click('#language')
+  await settings.getByText('English',{exact:true}).waitFor()
+  await settings.reload()
+  await settings.getByText('English',{exact:true}).waitFor()
   const platform=await ctx.newPage()
   await worker.evaluate(()=>{
     globalThis.siteCalls=[]
@@ -372,9 +394,11 @@ try {
     await popup.locator('#ask').click()
     await popup.locator('section.dark').waitFor()
     await popup.getByText('example.org').waitFor()
-    await popup.getByText('解释一下').click()
+    await popup.getByText('Explain this').click()
     await popup.getByText('跨平台回答').waitFor()
     const sent=await worker.evaluate(()=>siteCalls.at(-1))
+    assert.match(sent.messages[0].content,/English/)
+    assert.equal(sent.messages.at(-1).content,'Explain this')
     assert.match(sent.messages[1].content,/附近上下文/)
     assert.doesNotMatch(JSON.stringify(sent),/用户文字|私密草稿/)
     assert.equal(sent.messages.length,3)
@@ -406,9 +430,12 @@ try {
   }
   assert.equal(await worker.evaluate(()=>siteCalls.length),sites.length)
   await platform.close()
+  await worker.evaluate(()=>chrome.storage.local.set({language:'zh-CN'}))
+  await settings.reload()
+  await settings.getByText('简体中文').waitFor()
   await settings.click('#remove')
   await settings.getByText('已移除密钥。').waitFor()
-  assert.deepEqual(await settings.evaluate(()=>chrome.storage.local.get()),{})
+  assert.deepEqual(await settings.evaluate(()=>chrome.storage.local.get()),{language:'zh-CN'})
   await ui.locator('#close').click()
   await page.locator('b').click()
   await ui.getByText('模拟回答',{exact:true}).waitFor()

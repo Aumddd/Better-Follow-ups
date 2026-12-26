@@ -20,6 +20,8 @@
   details[open] summary{margin-bottom:10px}
   output{display:block;font-size:13px;margin-top:8px;overflow-wrap:anywhere}
   output:empty{display:none}
+  #language{display:flex;align-items:center;gap:5px;width:auto;margin:12px auto 0;padding:4px 8px;background:transparent;color:var(--muted);font-size:12px}
+  #language:hover{color:CanvasText;background:color-mix(in srgb,CanvasText 6%,transparent)}
 </style>
 <header><strong>WaitWhat</strong><small id="mode">模拟回答</small></header>
 <form>
@@ -41,6 +43,8 @@
   <button id="remove" type="button" hidden>移除密钥，恢复模拟回答</button>
   <output role="status"></output>
 </form>
+<button type="button" id="language"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg><span></span></button>
+<script src="i18n.js"></script>
 <script src="api.js"></script>
 <script src="settings.js"></script>
 </html>
