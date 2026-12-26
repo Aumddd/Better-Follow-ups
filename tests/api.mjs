@@ -333,6 +333,13 @@ try {
   assert.equal(await ui.locator('.partial').count(),0)
   console.log('PASS streaming, UTF-8 split, JSON fallback and interruption')
   const sites=[
+    ['chatgpt.com/c/one','<div data-message-author-role="assistant">TEXT</div>','<div data-message-author-role="user">USER</div>'],
+    ['www.qianwen.com/chat/one','<div class="qk-markdown">TEXT</div>','<div class="question-content">USER</div>'],
+    ['chat.qwen.ai/c/one','<div class="qwen-markdown">TEXT</div>','<div class="qwen-chat-message-user">USER</div>'],
+    ['yuanbao.tencent.com/chat/one','<div class="hyc-common-markdown">TEXT</div>','<div class="agent-chat__bubble--human">USER</div>'],
+    ['grok.com/c/one','<div class="response-content-markdown">TEXT</div>','<div data-testid="user-message">USER</div>'],
+    ['chatglm.cn/main/alltoolsdetail/one','<div class="markdown-body">TEXT</div>','<div class="chat-user">USER</div>'],
+    ['www.perplexity.ai/search/one','<div class="prose text-pretty">TEXT</div>','<div data-testid="query">USER</div>'],
     ['chat.deepseek.com/a/chat/s/one','<div class="ds-markdown">TEXT</div>','<div class="ds-message--user">USER</div>'],
     ['www.doubao.com/chat/one','<div data-testid="receive_message"><div data-testid="message_text_content">TEXT</div></div>','<div data-testid="send_message">USER</div>'],
     ['www.kimi.com/chat/one','<div class="segment-assistant"><div class="segment-content">TEXT</div></div>','<div class="segment-user">USER</div>'],
@@ -381,7 +388,7 @@ try {
     }
     await platform.locator('b').click()
     await popup.getByText('跨平台回答').waitFor()
-    if(deepseek) {
+    {
       const word=platform.locator('b')
       await word.dblclick()
       await platform.waitForTimeout(370)

@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "WaitWhat · 更好的插嘴",
-  "version": "0.7.1",
-  "description": "在 ChatGPT、DeepSeek、豆包、Kimi、Gemini 和 Claude 回答中选中文字，原地追问。支持自带 API Key 或本地模拟。",
+  "version": "0.8.0",
+  "description": "在 ChatGPT、DeepSeek、豆包、Kimi、Gemini、Claude、千问、元宝、Grok、智谱清言和 Perplexity 回答中选中文字，原地追问。支持自带 API Key 或本地模拟。",
   "action": {"default_popup": "settings.html", "default_title": "WaitWhat · API 设置"},
   "background": {"service_worker": "worker.js"},
   "permissions": ["storage"],
@@ -14,7 +14,12 @@
       "https://www.doubao.com/*", "https://doubao.com/*",
       "https://www.kimi.com/*", "https://kimi.com/*", "https://kimi.moonshot.cn/*",
       "https://gemini.google.com/*",
-      "https://claude.ai/*"
+      "https://claude.ai/*",
+      "https://www.qianwen.com/*", "https://qianwen.com/*", "https://tongyi.aliyun.com/*", "https://chat.qwen.ai/*",
+      "https://yuanbao.tencent.com/*",
+      "https://grok.com/*",
+      "https://chatglm.cn/*", "https://www.chatglm.cn/*",
+      "https://www.perplexity.ai/*", "https://perplexity.ai/*"
     ],
     "css": ["marks.css"],
     "js": ["mock.js", "formatter.js", "content.js"]

@@ -9,4 +9,4 @@
 
 不做历史归档、笔记、知识图谱或复杂设置。Relay 不属于插件。
 
-当前网页范围包括 ChatGPT、DeepSeek、豆包、Kimi、Gemini 和 Claude。追问沿用统一的扩展配置。
+当前网页范围包括 ChatGPT、DeepSeek、豆包、Kimi、Gemini、Claude、千问（含 Qwen）、元宝、Grok、智谱清言和 Perplexity。追问沿用统一的扩展配置。

@@ -2,7 +2,7 @@
 
 在 AI 长回答中遇到陌生概念时，选中文字，点击「追问」，在原文旁边继续问。关闭浮窗后接着读，主对话和输入框里的草稿保持原样。
 
-**v0.7.1 支持六个网页端**，包括 [ChatGPT](https://chatgpt.com/)、[DeepSeek](https://chat.deepseek.com/)、[豆包](https://www.doubao.com/chat/)、[Kimi](https://www.kimi.com/)、[Gemini](https://gemini.google.com/app) 和 [Claude](https://claude.ai/)。新增站点为首版适配，登录态回答结构仍待验证。
+**v0.8.0 支持 11 个平台**，包括 [ChatGPT](https://chatgpt.com/)、[DeepSeek](https://chat.deepseek.com/)、[豆包](https://www.doubao.com/chat/)、[Kimi](https://www.kimi.com/)、[Gemini](https://gemini.google.com/app)、[Claude](https://claude.ai/)、[千问](https://www.qianwen.com/)（含 [Qwen](https://chat.qwen.ai/)）、[腾讯元宝](https://yuanbao.tencent.com/)、[Grok](https://grok.com/)、[智谱清言](https://chatglm.cn/) 和 [Perplexity](https://www.perplexity.ai/)。新增站点为首版适配，登录态回答结构仍待验证。
 
 各站共用一个 API 配置，追问会发给设置中选择的服务，与正在阅读的网站无关。 默认本地模拟，「梯度下降」和「联邦学习」有预设讲解。
 
@@ -15,7 +15,7 @@
 3. 点击「加载已解压的扩展程序」，选择仓库里的 **`src` 文件夹**，其中直接包含 `manifest.json`。
 4. 如 Chrome 提示新增站点权限，请确认允许访问需要使用的网站。刷新已打开的对话标签页。
 
-如果拿到的是单独的 `WaitWhat-0.7.1.zip` 插件包，解压后直接选择含有 `manifest.json` 的目录。加载后请保留该目录。
+如果拿到的是单独的 `WaitWhat-0.8.0.zip` 插件包，解压后直接选择含有 `manifest.json` 的目录。加载后请保留该目录。
 
 ## 接入自己的模型（可选）
 
@@ -42,7 +42,7 @@
 
 ## 权限与隐私
 
-扩展仅在上述六个平台列入 manifest.json 的 HTTPS 顶层页面运行，包括豆包与 Kimi 的主域名和 www 地址，以及 kimi.moonshot.cn。点击追问时会读取选文和同一条回答前后各最多 480 个 UTF-16 码元的上下文。支线记录只在页面内存中保留，不写入主对话。模拟模式不发起模型请求。
+扩展仅在上述 11 个平台列入 manifest.json 的 HTTPS 顶层页面运行，包括豆包与 Kimi 的主域名和 www 地址，以及 kimi.moonshot.cn。点击追问时会读取选文和同一条回答前后各最多 480 个 UTF-16 码元的上下文。支线记录只在页面内存中保留，不写入主对话。模拟模式不发起模型请求。
 
 API 模式下，发送问题或点击快捷提问会把选文、附近原文、问题和当前配置下该支线最近最多 6 轮历史直接发送至所选服务，按其价格计费，数据留存遵循该服务政策。切换配置不会转发此前的问答。已发出的请求可能在收起或移除密钥后完成。
 
