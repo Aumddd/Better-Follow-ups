@@ -1,4 +1,18 @@
-const defaults = {base:'https://api.deepseek.com', model:'deepseek-flash'}
+const providers = {
+  deepseek:{name:'DeepSeek',model:'deepseek-flash',base:'https://api.deepseek.com',portal:'https://platform.deepseek.com/api_keys'},
+  gemini:{name:'Gemini',model:'gemini-3.1-flash-lite',base:'https://generativelanguage.googleapis.com/v1beta/openai',portal:'https://aistudio.google.com/apikey'},
+  openai:{name:'OpenAI',model:'gpt-4.1-mini',base:'https://api.openai.com/v1',portal:'https://platform.openai.com/api-keys'}
+}
+const defaults = providers.deepseek
+function presetId(config) {
+  if (!config || config.provider === 'custom') return 'custom'
+  return Object.keys(providers).find(id=>providers[id].base===config.base && providers[id].model===config.model) || 'custom'
+}
+function suggestedProvider(zone=Intl.DateTimeFormat().resolvedOptions().timeZone,lang=chrome.i18n.getUILanguage()) {
+  if (['Asia/Shanghai','Asia/Urumqi','Asia/Chongqing','Asia/Harbin','Asia/Kashgar','PRC'].includes(zone)) return 'deepseek'
+  if ((!zone || zone==='UTC' || zone==='Etc/UTC') && /^zh[-_]CN$/i.test(lang)) return 'deepseek'
+  return 'gemini'
+}
 const ready = chrome.storage.local.setAccessLevel({accessLevel:'TRUSTED_CONTEXTS'})
 
 function originFor(base) {
@@ -19,7 +33,8 @@ async function request(config, messages, onText, signal) {
     if (base === defaults.base) body.thinking = {type:'disabled'}
     options.body = JSON.stringify(body)
   }
-  const response = await fetch(base+(messages ? '/chat/completions' : '/models'),options)
+  const path = messages ? '/chat/completions' : base===defaults.base ? '/models' : '/models/'+encodeURIComponent(model)
+  const response = await fetch(base+path,options)
   if (!response.ok) {
     const errors = {401:'密钥无效，请检查 API Key。',402:'API 余额不足。',403:'无权使用该服务或模型。',404:'请检查接口地址和模型名称。',429:'请求过多或额度不足，请稍后再试。'}
     throw Error(errors[response.status] || 'HTTP '+response.status)
@@ -29,7 +44,9 @@ async function request(config, messages, onText, signal) {
   }
   const result = await response.json()
   if (!messages) {
-    if (!result.data?.some(m=>m.id===model)) throw Error('此密钥无法使用 DeepSeek Flash。')
+    if (base===defaults.base) {
+      if (!result.data?.some(m=>m.id===model)) throw Error('此密钥无法使用 DeepSeek Flash。')
+    } else if (![model,'models/'+model].includes(result.id)) throw Error('请检查接口地址和模型名称。')
     return
   }
   const answer = result.choices?.[0]?.message?.content

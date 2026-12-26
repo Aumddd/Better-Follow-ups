@@ -6,7 +6,7 @@ const read=file=>readFileSync(new URL('../src/'+file,import.meta.url),'utf8')
 const manifest=JSON.parse(read('manifest.json'))
 const config={id:'test',base:'https://example.org'}
 const sandbox=vm.createContext({
-  URL,importScripts(){},ready:Promise.resolve(),defaults:{},config,
+  URL,importScripts(){},ready:Promise.resolve(),defaults:{},config,presetId:()=>"custom",
   chrome:{
     i18n:{getUILanguage:()=> 'en-US'},
     storage:{onChanged:{addListener(){}},local:{get:()=>({language:sandbox.language,config})}},

@@ -2,7 +2,7 @@
 
 在 AI 长回答中遇到陌生概念时，选中文字，点击「追问」，在原文旁边继续问。关闭浮窗后接着读，主对话和输入框里的草稿保持原样。
 
-**v0.9.1 支持 11 个平台**，包括 [ChatGPT](https://chatgpt.com/)、[DeepSeek](https://chat.deepseek.com/)、[豆包](https://www.doubao.com/chat/)、[Kimi](https://www.kimi.com/)、[Gemini](https://gemini.google.com/app)、[Claude](https://claude.ai/)、[千问](https://www.qianwen.com/)（含 [Qwen](https://chat.qwen.ai/)）、[腾讯元宝](https://yuanbao.tencent.com/)、[Grok](https://grok.com/)、[智谱清言](https://chatglm.cn/) 和 [Perplexity](https://www.perplexity.ai/)。新增站点为首版适配，登录态回答结构仍待验证。
+**v0.9.2 支持 11 个平台**，包括 [ChatGPT](https://chatgpt.com/)、[DeepSeek](https://chat.deepseek.com/)、[豆包](https://www.doubao.com/chat/)、[Kimi](https://www.kimi.com/)、[Gemini](https://gemini.google.com/app)、[Claude](https://claude.ai/)、[千问](https://www.qianwen.com/)（含 [Qwen](https://chat.qwen.ai/)）、[腾讯元宝](https://yuanbao.tencent.com/)、[Grok](https://grok.com/)、[智谱清言](https://chatglm.cn/) 和 [Perplexity](https://www.perplexity.ai/)。新增站点为首版适配，登录态回答结构仍待验证。
 
 各站共用一个 API 配置，追问会发给设置中选择的服务，与正在阅读的网站无关。默认本地模拟，选中「通货膨胀」或「购买力」即可体验日常购物示例。
 
@@ -25,11 +25,19 @@ Chrome 扩展管理页的名称与简介始终跟随浏览器界面语言。插�
 
 ## 接入自己的模型（可选）
 
-点击 Chrome 工具栏的扩展程序图标，选择 WaitWhat 打开设置。点击「获取 DeepSeek API Key ↗」进入官方密钥管理页，返回设置页粘贴密钥，点「验证并保存」，允许访问 api.deepseek.com。插件用模型列表检查密钥和 Flash 模型可用性。保存后可点「测试已保存的 API」。每次只发一条「只回复 OK」，不附带网页内容或历史，可能产生少量费用。
+打开 Chrome 工具栏里的 WaitWhat，确认右上角服务商，点「获取 API Key ↗」前往官方页面。取得密钥后重新打开 WaitWhat，粘贴并点「验证并保存」，按提示允许访问对应接口。
 
-![API 设置](docs/images/settings.png)
+| 服务商 | 预设模型 | 官方入口 |
+| --- | --- | --- |
+| DeepSeek | deepseek-flash | [获取密钥](https://platform.deepseek.com/api_keys) |
+| Gemini | gemini-3.1-flash-lite | [获取密钥](https://aistudio.google.com/apikey) |
+| OpenAI | gpt-4.1-mini | [获取密钥](https://platform.openai.com/api-keys) |
 
-其他兼容服务展开「其他兼容接口」，输入 HTTPS 基础地址（例如 https://example.com/v1）和模型 ID。支持 Bearer 认证的 Chat Completions，首次提问时验证。换源时重新输入该服务的密钥。点击「移除密钥，恢复模拟回答」可停用。
+首次根据系统时区推测地区。中国大陆时区推荐 DeepSeek，其他时区推荐 Gemini。时区缺失或为 UTC 时用浏览器界面语言辅助判断。不查询 IP，不申请定位。可随时切换，手动选择优先。语言切换不会改变服务商。没有密钥时继续使用本地演示。
+
+切换会清空未保存的密钥。新配置保存成功前，追问仍使用原配置。预设保存时只查询模型信息，不能保证余额或实际调用成功。可手动点「测试已保存的 API」发送一次短指令，不附带网页内容，可能计费。服务商的地区、注册和额度要求各有不同。请查阅 [Gemini 价格与数据使用](https://ai.google.dev/gemini-api/docs/pricing)，不要提交敏感信息。
+
+其他兼容服务在右上角选择「自定义 API」，输入 HTTPS 基础地址和模型 ID。支持 Bearer 认证的 Chat Completions，首次提问验证。选择已保存的服务商后可移除密钥，恢复模拟回答。
 
 ## 试一次追问
 

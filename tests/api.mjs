@@ -4,21 +4,69 @@ import {mkdtemp,cp,readFile,writeFile,rm} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 
-// Pre-grant the two test domains in a temporary copy, never in the shipped extension.
+// Pre-grant test domains in a temporary copy, never in the shipped extension.
 const dir = await mkdtemp(join(tmpdir(),'ww-api-'))
 let ctx
 try {
   await cp('src',dir,{recursive:true})
   const manifest = JSON.parse(await readFile(join(dir,'manifest.json')))
-  manifest.host_permissions=['https://api.deepseek.com/*','https://example.org/*']
+  manifest.host_permissions=['https://api.openai.com/*','https://generativelanguage.googleapis.com/*','https://api.deepseek.com/*','https://example.org/*']
   await writeFile(join(dir,'manifest.json'),JSON.stringify(manifest))
-  ctx = await chromium.launchPersistentContext('',{channel:'chromium',headless:true,
+  ctx = await chromium.launchPersistentContext('',{channel:'chromium',headless:true,timezoneId:'Europe/Paris',
     args:['--disable-extensions-except='+dir,'--load-extension='+dir]})
   ctx.setDefaultTimeout(5000)
   const worker=ctx.serviceWorkers()[0] || await ctx.waitForEvent('serviceworker')
   await worker.evaluate(()=>chrome.storage.local.set({language:'zh-CN'}))
   const settings=await ctx.newPage()
   await settings.goto(new URL('settings.html',worker.url()).href)
+  const provider=settings.locator('#provider')
+  await settings.waitForFunction(()=>!document.querySelector('#provider').disabled)
+  assert.equal(await provider.inputValue(),'gemini')
+  assert.deepEqual(await settings.evaluate(()=>['Asia/Shanghai','Asia/Urumqi','America/New_York','Europe/Paris','Asia/Tokyo'].map(zone=>suggestedProvider(zone,'zh-CN'))),
+    ['deepseek','deepseek','gemini','gemini','gemini'])
+  assert.deepEqual(await settings.evaluate(()=>[
+    presetId({base:'https://api.deepseek.com',model:'deepseek-flash'}),
+    presetId({base:'https://example.org/v1',model:'custom'}),
+    presetId({base:'https://api.openai.com/v1',model:'other'})
+  ]),['deepseek','custom','custom'])
+  await settings.fill('#key','discard-me')
+  await provider.selectOption('openai')
+  assert.equal(await settings.inputValue('#key'),'')
+  await settings.waitForFunction(async()=>(await chrome.storage.local.get('preferred')).preferred==='openai')
+  await settings.reload()
+  await settings.waitForFunction(()=>!document.querySelector('#provider').disabled)
+  assert.equal(await provider.inputValue(),'openai')
+  for (const [id,portal,base,model] of [
+    ['openai','https://platform.openai.com/api-keys','https://api.openai.com/v1','gpt-4.1-mini'],
+    ['gemini','https://aistudio.google.com/apikey','https://generativelanguage.googleapis.com/v1beta/openai','gemini-3.1-flash-lite']
+  ]) {
+    await provider.selectOption(id)
+    assert.equal(await settings.locator('a').getAttribute('href'),portal)
+    assert.equal(await settings.isVisible('#base'),false)
+    await settings.evaluate(({base,model})=>{
+      window.requests=[]
+      window.fetch=async (url,opts)=>{
+        requests.push([url,opts.headers.Authorization,opts.body])
+        if(url===base+'/models/'+model) return Response.json({id:model})
+        return Response.json({choices:[{message:{content:'OK'}}]})
+      }
+    },{base,model})
+    await settings.fill('#key','fake-'+id)
+    await settings.click('#save')
+    await settings.getByText(/验证成功/).waitFor()
+    assert.equal(await settings.evaluate(()=>requests.length),1)
+    await settings.click('#test')
+    await settings.getByText(/普通回答 OK/).waitFor()
+    const [check,probe]=await settings.evaluate(()=>requests)
+    assert.equal(check[0],base+'/models/'+model)
+    assert.equal(check[1],'Bearer fake-'+id)
+    assert.equal(probe[0],base+'/chat/completions')
+    assert.equal(JSON.parse(probe[2]).model,model)
+    assert.equal(JSON.parse(probe[2]).thinking,undefined)
+    if(id==='gemini') await settings.screenshot({path:'test-results/gemini-settings.png'})
+  }
+  await provider.selectOption('deepseek')
+  console.log('PASS regional defaults, unsaved key isolation, provider portals, reload and model checks')
   await settings.evaluate(()=>{
     window.fetch=async (url,opts)=>{
       if(url.endsWith('/chat/completions')) {
@@ -35,6 +83,7 @@ try {
   }
   await save('bad')
   await settings.getByText(/密钥无效/).waitFor()
+  assert.equal(await settings.evaluate(async()=>(await chrome.storage.local.get('config')).config.provider),'gemini')
   await save('test-only')
   await settings.getByText(/验证成功/).waitFor()
   assert.equal(await settings.inputValue('#key'),'')
@@ -139,7 +188,7 @@ try {
   assert.equal(calls[1].body.messages.at(-2).content,'接口测试回答1')
   assert.doesNotMatch(JSON.stringify(calls),/主线草稿/)
   assert.doesNotMatch(await ui.innerText(),/test-only/)
-  await settings.locator('summary').click()
+  await provider.selectOption('custom')
   await settings.fill('#base','https://example.org/v1')
   await settings.fill('#model','custom')
   await save('another-test')
@@ -440,7 +489,7 @@ try {
   await settings.getByText('简体中文').waitFor()
   await settings.click('#remove')
   await settings.getByText('已移除密钥。').waitFor()
-  assert.deepEqual(await settings.evaluate(()=>chrome.storage.local.get()),{language:'zh-CN'})
+  assert.deepEqual(await settings.evaluate(()=>chrome.storage.local.get()),{language:'zh-CN',preferred:'custom'})
   await ui.locator('#close').click()
   await page.locator('b').click()
   await ui.getByText('模拟回答',{exact:true}).waitFor()

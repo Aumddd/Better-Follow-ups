@@ -16,7 +16,8 @@ async function handle(msg,onText,signal) {
   await ready
   const {config,language} = await chrome.storage.local.get(['config','language'])
   const locale = wwLang.set(language)
-  const mode = config ? (config.base === defaults.base ? 'DeepSeek Flash' : new URL(config.base).hostname) : '模拟回答'
+  const labels = {deepseek:'DeepSeek Flash',gemini:'Gemini Flash-Lite',openai:'GPT-4.1 mini'}
+  const mode = !config ? '模拟回答' : labels[presetId(config)] || new URL(config.base).hostname
   const id = config?.id || 'mock'
   if (msg.type === 'mode') return {id,mode,locale}
   if (msg.id !== id) return {id,mode,error:'接口已更改，请确认后重新发送。'}
