@@ -254,17 +254,22 @@
     markReplies(item)
   }
 
-  document.addEventListener('click', event => {
+  // DeepSeek message handlers can consume clicks before they bubble to document.
+  const deepseek = location.hostname === 'chat.deepseek.com'
+  const clickRoot = deepseek ? window : document
+  clickRoot.addEventListener('click', event => {
     if (!saved.size || event.target === host || !singleClick(event)) return
     mark()
     for (const item of [...saved].reverse()) {
-      if (!item.column.contains(event.target)) continue
+      if (!item.column.contains(event.target) &&
+          !(deepseek && event.target.contains(item.column) && event.target.closest('.ds-markdown'))) continue
+      if (deepseek && event.target.closest('[role="button"],[role="link"]')) continue
       const rect = Array.from(item.range.getClientRects()).find(r =>
-        event.clientX >= r.left && event.clientX <= r.right && event.clientY >= r.top && event.clientY <= r.bottom)
+        event.clientX >= r.left && event.clientX <= r.right && event.clientY >= r.top && event.clientY <= r.bottom + (deepseek ? 4 : 0))
       if (!rect) continue
       // Defer the first click so a second press can select a word normally.
       markClick = setTimeout(() => {
-        if (!getSelection()?.isCollapsed || event.defaultPrevented) return
+        if (!getSelection()?.isCollapsed || (!deepseek && event.defaultPrevented)) return
         mark()
         if (!saved.has(item)) return
         let active = branch
@@ -274,7 +279,7 @@
       }, 300)
       return
     }
-  })
+  }, deepseek)
 
   const excluded = 'button,textarea,input,nav,aside,header,footer,[role="textbox"],[role="navigation"],[data-user-message-bubble],[data-user-message-copy],[data-message-role="user"],[data-message-author-role="user"],[data-turn="user"]'
   const labels = 'h1,h2,h3,h4,h5,h6,[role="heading"]'
@@ -649,7 +654,7 @@
     clearTimeout(timer)
     if (!branch && !dragging) timer = setTimeout(inspect, 65)
   }
-  document.addEventListener('pointerdown', event => {
+  clickRoot.addEventListener('pointerdown', event => {
     clearTimeout(markClick)
     press = {x:event.clientX,y:event.clientY}
     if (event.target === host) return

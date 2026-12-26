@@ -1,4 +1,4 @@
-# 0.7.0 实际架构
+# 0.7.1 实际架构
 
 - src/manifest.json 仅匹配 ChatGPT、DeepSeek、豆包、Kimi、Gemini、Claude 的指定 HTTPS 顶层页面。设置弹窗和后台工作线程共享 api.js。storage 权限保存本地配置，HTTPS 主机权限按需申请。
 - content.js 等待选区稳定 65 毫秒，按 Range 的首尾校验同一条回答。支持 data-message-author-role、data-message-role 的 assistant 值和 data-assistant-markdown-root。也会检查 data-turn、分离的发言标题和 Markdown 正文。无法确定发言者时，在对话页面回退到局部段落或选区所在元素，跳过可识别的用户消息和编辑区。依赖站点 DOM，改版时先核查这些标记。

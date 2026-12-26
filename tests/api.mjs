@@ -372,8 +372,26 @@ try {
     assert.doesNotMatch(JSON.stringify(sent),/用户文字|私密草稿/)
     assert.equal(sent.messages.length,3)
     await popup.locator('#close').click()
+    const deepseek=path.startsWith('chat.deepseek.com/')
+    if(deepseek) {
+      await platform.locator('main').evaluate(el=>el.addEventListener('click',e=>{
+        e.preventDefault()
+        e.stopPropagation()
+      }))
+    }
     await platform.locator('b').click()
     await popup.getByText('跨平台回答').waitFor()
+    if(deepseek) {
+      const word=platform.locator('b')
+      await word.dblclick()
+      await platform.waitForTimeout(370)
+      assert.ok(await platform.evaluate(()=>!getSelection().isCollapsed))
+      assert.ok(await popup.locator('section').isVisible())
+      await word.click()
+      await popup.waitFor({state:'detached'})
+      await word.click()
+      await popup.getByText('跨平台回答').waitFor()
+    }
     await platform.evaluate(()=>history.pushState({},'','/chat/two'))
     await popup.waitFor({state:'detached'})
     assert.equal(await platform.locator('[contenteditable]').textContent(),'私密草稿')
