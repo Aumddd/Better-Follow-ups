@@ -68,6 +68,12 @@ Select text within one assistant answer. User messages and input fields are excl
 Verification checks access to model information. It cannot confirm available credit or successful generation. The optional test sends a short prompt without page text and may be billed. Removing the key returns you to Demo mode.
 </details>
 
+## Maintenance and reuse
+
+This is a personal project with no scheduled releases. Site changes may break text selection. If you report a problem, include the site, Chrome version and steps using sample text. Leave out keys and private conversations.
+
+The [MIT license](LICENSE) permits commercial use. Keep the copyright and permission notices when redistributing copies or substantial portions. The original copyright notice uses the project's former name, WaitWhat. The renderer has [separate notices](src/THIRD_PARTY.txt).
+
 ## Contribute
 
 The renderer is already bundled. Run the tests locally with Node.js 20+ and npm.

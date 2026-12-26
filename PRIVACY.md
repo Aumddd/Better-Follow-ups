@@ -2,7 +2,7 @@
 
 [简体中文](#zh-cn)
 
-Better Interjections has no analytics or developer-operated relay. The local demo makes no model requests. This private build does not fetch model updates from GitHub.
+Better Interjections has no analytics or developer-operated relay. The local demo makes no model requests. This version does not fetch model updates from GitHub.
 
 ## On your device
 
@@ -20,7 +20,7 @@ The toolbar settings store your language, provider preference and active API con
 
 # 隐私说明 · 更好的插嘴 0.9.6
 
-扩展没有使用统计或开发者中转服务。模拟模式不请求模型。本私有版本不向 GitHub 请求模型配置。
+扩展没有使用统计或开发者中转服务。模拟模式不请求模型。本版本不向 GitHub 请求模型配置。
 
 ## 本机数据
 
