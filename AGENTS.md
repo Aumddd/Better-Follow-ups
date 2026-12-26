@@ -1,4 +1,4 @@
-# WaitWhat 协作规则
+# 更好的插嘴 协作规则
 
 - 用中文和晓奏交流。开始新会话先读 README、docs/PROGRESS.md、docs/TASKS.md，根据任务查阅 PROJECT、ARCHITECTURE、DECISIONS。
 - 目标是选中文字、原地提问、继续阅读。优先少点击、无配置。保持主线内容、输入草稿、焦点行为和阅读位置，不加无关面板。

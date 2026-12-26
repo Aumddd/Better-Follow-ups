@@ -1,4 +1,4 @@
-# WaitWhat
+# Better Interjections
 
 **English** · [简体中文](README.zh-CN.md)
 
@@ -8,7 +8,7 @@ Select a phrase in an AI response and ask a question beside it. Close the panel 
 
 ## Install in Chrome
 
-1. Download `WaitWhat-*.zip` from the [latest release](https://github.com/Aumddd/WaitWhat/releases/latest). Extract it to a folder you can keep.
+1. Download `Better-Interjections-*.zip` from the [latest release](https://github.com/Aumddd/WaitWhat/releases/latest). Extract it to a folder you can keep.
 2. Open `chrome://extensions/`, turn on **Developer mode** and click **Load unpacked**.
 3. Choose the folder containing `manifest.json`. If you cloned the repository or downloaded its source, choose **src**.
 4. Allow access to the sites you use and refresh any open chat tabs.
@@ -29,7 +29,7 @@ Answers support Markdown, code blocks, tables and math. Wide content scrolls ins
 
 ## Connect a model (optional)
 
-Open WaitWhat in the Chrome toolbar. Select a provider, follow the API key link, then reopen WaitWhat and paste your key. Click **Verify and save** and grant access to the API host.
+Open Better Interjections in the Chrome toolbar. Select a provider, follow the API key link, then reopen WaitWhat and paste your key. Click **Verify and save** and grant access to the API host.
 
 | Provider | Built-in model | Get a key |
 | --- | --- | --- |

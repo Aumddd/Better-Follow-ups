@@ -1,5 +1,10 @@
 # 版本记录
 
+## v0.9.5 · Better Interjections · 更好的插嘴
+
+- Renamed the extension, settings and release archive. Existing settings and permissions are unchanged.
+- 中文统一为「更好的插嘴」，英文为 Better Interjections。沿用原仓库地址，配置和权限不变。
+
 ## v0.9.4 · Open-source preparation / 开源准备
 
 - English README with a Simplified Chinese switch, bilingual privacy, security and contribution guides.

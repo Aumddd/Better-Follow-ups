@@ -19,7 +19,7 @@ if(!/^\d+\.\d+\.\d+$/.test(v) || require("./package.json").version!==v || requir
 console.log(v)')
 tag="v$version"
 sha=$(git rev-parse HEAD)
-zip="WaitWhat-$version.zip"
+zip="Better-Interjections-$version.zip"
 notes=$(awk -v tag="$tag" '/^## / {if (found) exit; found=($2==tag);next} found {print}' CHANGELOG.md)
 [[ -n "$notes" ]]
 node tests/docs.mjs
@@ -38,7 +38,7 @@ else
   git tag "$tag" "$sha"
 fi
 git push --atomic origin main "refs/tags/$tag"
-gh release create "$tag" "$zip" --repo "$repo" --verify-tag --title "$tag · WaitWhat" --notes "$notes
+gh release create "$tag" "$zip" --repo "$repo" --verify-tag --title "$tag · Better Interjections · 更好的插嘴" --notes "$notes
 
 下载 ${zip}，解压后在 Chrome 扩展管理页加载含 manifest.json 的文件夹，再刷新对应的 AI 对话网页。"
 for ref in refs/heads/main "refs/tags/$tag"; do

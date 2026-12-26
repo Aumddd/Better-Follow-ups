@@ -1,6 +1,6 @@
 {
-  "name": "waitwhat",
-  "version": "0.9.4",
+  "name": "better-interjections",
+  "version": "0.9.5",
   "private": true,
   "license": "MIT",
   "scripts": {

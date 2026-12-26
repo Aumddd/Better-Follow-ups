@@ -1,4 +1,4 @@
-# Contributing to WaitWhat
+# Contributing to Better Interjections
 
 [简体中文](#zh-cn)
 

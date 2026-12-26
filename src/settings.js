@@ -18,7 +18,9 @@ const fields = Object.entries({
 })
 function localize() {
   document.documentElement.lang=wwLang.code
-  document.title='WaitWhat · '+t('API 设置')
+  const brand=wwLang.code.startsWith('zh')?'更好的插嘴':'Better Interjections'
+  get('brand').textContent=brand
+  document.title=brand+' · '+t('API 设置')
   for (const [node,original,id] of fields) node.textContent=wwLang.code==='zh-CN'?original:t(id)
   language.querySelector('span').textContent=wwLang.names[wwLang.code]
   language.title=t('切换语言')

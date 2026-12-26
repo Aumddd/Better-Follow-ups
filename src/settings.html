@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN">
 <meta charset="utf-8">
-<title>WaitWhat · API 设置</title>
+<title>Better Interjections</title>
 <style>
   :root{color-scheme:light dark;--muted:light-dark(#666,#bbb);--line:light-dark(#ddd,#505050)}
   body{width:310px;padding:20px;margin:0;font:14px/1.55 system-ui,sans-serif}
@@ -9,7 +9,9 @@
   a{float:right;max-width:70%;text-align:right;color:inherit;font-size:13px;text-underline-offset:3px}
   a:hover{color:LinkText}
   header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
-  strong{font-size:17px}
+  #brand{font-size:16px;white-space:nowrap}
+  header{gap:6px}
+  #provider{min-width:0;text-align:right}
   small,p{color:var(--muted);font-size:12px}
   input,button{font:inherit;padding:9px 11px;border-radius:10px}
   input{clear:both;display:block;box-sizing:border-box;width:100%;border:1px solid var(--line);background:transparent;margin:5px 0 10px}
@@ -26,7 +28,7 @@
   #language{display:flex;align-items:center;gap:5px;width:auto;margin:12px auto 0;padding:4px 8px;background:transparent;color:var(--muted);font-size:12px}
   #language:hover{color:CanvasText;background:color-mix(in srgb,CanvasText 6%,transparent)}
 </style>
-<header><strong>WaitWhat</strong><select id="provider" disabled>
+<header><strong id="brand"></strong><select id="provider" disabled>
   <option value="deepseek">DeepSeek</option>
   <option value="gemini">Gemini</option>
   <option value="openai">OpenAI</option>

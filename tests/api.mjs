@@ -122,6 +122,8 @@ try {
   for(const code of ['en','ja','ko','es','fr','de','pt','ru','zh-TW','zh-CN']){
     await settings.click('#language')
     await settings.waitForFunction(code=>document.documentElement.lang===code,code)
+    assert.equal(await settings.textContent('#brand'),code.startsWith('zh')?'更好的插嘴':'Better Interjections')
+    assert.ok(await settings.evaluate(()=>document.body.scrollWidth<=document.body.offsetWidth))
     await page.waitForFunction(code=>document.querySelector('waitwhat-panel')?.lang===code,code)
     assert.equal(await settings.inputValue('#key'),'unsaved-test')
     assert.equal(await ui.locator('textarea').inputValue(),'保留支线草稿')
