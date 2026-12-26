@@ -23,12 +23,13 @@ zip="WaitWhat-$version.zip"
 notes=$(awk -v tag="$tag" '/^## / {if (found) exit; found=($2==tag);next} found {print}' CHANGELOG.md)
 [[ -n "$notes" ]]
 node scripts/build-formatter.mjs
+node tests/models.mjs
 node tests/locales.mjs
 node tests/browser.mjs
 node tests/api.mjs
 check_tree
 [[ "$(git rev-parse HEAD)" == "$sha" ]]
-git archive --format=zip --output="$zip" HEAD:src _locales manifest.json i18n.js marks.css mock.js formatter.js THIRD_PARTY.txt content.js worker.js api.js settings.js settings.html
+git archive --format=zip --output="$zip" HEAD:src _locales manifest.json i18n.js marks.css mock.js formatter.js THIRD_PARTY.txt content.js worker.js models.js api.js settings.js settings.html
 unzip -tq "$zip"
 if git show-ref --verify --quiet "refs/tags/$tag"; then
   [[ "$(git rev-parse "refs/tags/$tag")" == "$sha" ]]

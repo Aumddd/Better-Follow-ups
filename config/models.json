@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "providers": {
+    "deepseek": {"model":"deepseek-flash","name":"DeepSeek Flash"},
+    "gemini": {"model":"gemini-3.1-flash-lite","name":"Gemini Flash-Lite"},
+    "openai": {"model":"gpt-4.1-mini","name":"GPT-4.1 mini"}
+  }
+}

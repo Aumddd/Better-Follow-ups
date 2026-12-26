@@ -6,6 +6,7 @@ const providers = {
 const defaults = providers.deepseek
 function presetId(config) {
   if (!config || config.provider === 'custom') return 'custom'
+  if (Object.hasOwn(providers,config.provider) && providers[config.provider].base===config.base) return config.provider
   return Object.keys(providers).find(id=>providers[id].base===config.base && providers[id].model===config.model) || 'custom'
 }
 function suggestedProvider(zone=Intl.DateTimeFormat().resolvedOptions().timeZone,lang=chrome.i18n.getUILanguage()) {

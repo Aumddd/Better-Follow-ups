@@ -1,4 +1,4 @@
-importScripts('i18n.js','api.js')
+importScripts('i18n.js','api.js','models.js')
 chrome.storage.onChanged.addListener(async (changes,area)=>{
   if (area !== 'local' || !changes.language) return
   for (const tab of await chrome.tabs.query({})) {
@@ -14,10 +14,10 @@ function trusted(sender) {
 
 async function handle(msg,onText,signal) {
   await ready
-  const {config,language} = await chrome.storage.local.get(['config','language'])
+  checkModels()
+  const {config:saved,language,catalog} = await chrome.storage.local.get(['config','language','catalog'])
   const locale = wwLang.set(language)
-  const labels = {deepseek:'DeepSeek Flash',gemini:'Gemini Flash-Lite',openai:'GPT-4.1 mini'}
-  const mode = !config ? '模拟回答' : labels[presetId(config)] || new URL(config.base).hostname
+  const {config,mode}=resolveModel(saved,catalog)
   const id = config?.id || 'mock'
   if (msg.type === 'mode') return {id,mode,locale}
   if (msg.id !== id) return {id,mode,error:'接口已更改，请确认后重新发送。'}

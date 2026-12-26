@@ -33,7 +33,7 @@ language.onclick=async()=>{
   status.textContent=''
   localize()
 }
-let current
+let current, entries
 const picker=get('provider')
 const link=document.querySelector('a')
 function display(config,selection) {
@@ -71,9 +71,11 @@ picker.onchange=()=>{
   // The popup closes when the key portal opens. Remember only the choice.
   chrome.storage.local.set({preferred:picker.value})
 }
-ready.then(()=>chrome.storage.local.get(['config','language','preferred'])).then(({config,language,preferred})=>{
+ready.then(()=>chrome.storage.local.get(['config','language','preferred','catalog'])).then(({config,language,preferred,catalog})=>{
+  const resolved=resolveModel(config,catalog).config
+  entries=activeCatalog(catalog)?.providers
   wwLang.set(language)
-  display(config, Object.hasOwn(providers,preferred) || preferred==='custom'?preferred:null)
+  display(resolved, Object.hasOwn(providers,preferred) || preferred==='custom'?preferred:null)
   localize()
   picker.disabled=save.disabled=false
 })
@@ -87,7 +89,7 @@ async function revoke(old, next) {
 document.querySelector('form').onsubmit = async event => {
   event.preventDefault()
   const preset=providers[picker.value]
-  const config = {provider:picker.value,base:preset?.base,model:preset?.model,key:key.value.trim(),id:crypto.randomUUID()}
+  const config = {provider:picker.value,base:preset?.base,model:entries?.[picker.value]?.model || preset?.model,key:key.value.trim(),id:crypto.randomUUID()}
   if (!/^[!-~]+$/.test(config.key)) return status.textContent=t('请粘贴有效的密钥。')
   if (!preset) {
     if (!base.value.trim() || !model.value.trim()) return status.textContent=t('请同时填写基础地址和模型名称。')

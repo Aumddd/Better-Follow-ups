@@ -14,7 +14,7 @@ const sandbox=vm.createContext({
   },
   request:async (_,messages)=>{sandbox.sent=messages;return 'OK'}
 })
-for(const file of ['i18n.js','mock.js','worker.js']) vm.runInContext(read(file),sandbox)
+for(const file of ['i18n.js','mock.js','models.js','worker.js']) vm.runInContext(read(file),sandbox)
 const lang=vm.runInContext('wwLang',sandbox)
 for(const code of lang.codes){
   sandbox.language=lang.set(code)

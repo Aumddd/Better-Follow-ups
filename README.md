@@ -2,7 +2,7 @@
 
 在 AI 长回答中遇到陌生概念时，选中文字，点击「追问」，在原文旁边继续问。关闭浮窗后接着读，主对话和输入框里的草稿保持原样。
 
-**v0.9.2 支持 11 个平台**，包括 [ChatGPT](https://chatgpt.com/)、[DeepSeek](https://chat.deepseek.com/)、[豆包](https://www.doubao.com/chat/)、[Kimi](https://www.kimi.com/)、[Gemini](https://gemini.google.com/app)、[Claude](https://claude.ai/)、[千问](https://www.qianwen.com/)（含 [Qwen](https://chat.qwen.ai/)）、[腾讯元宝](https://yuanbao.tencent.com/)、[Grok](https://grok.com/)、[智谱清言](https://chatglm.cn/) 和 [Perplexity](https://www.perplexity.ai/)。新增站点为首版适配，登录态回答结构仍待验证。
+**v0.9.3 支持 11 个平台**，包括 [ChatGPT](https://chatgpt.com/)、[DeepSeek](https://chat.deepseek.com/)、[豆包](https://www.doubao.com/chat/)、[Kimi](https://www.kimi.com/)、[Gemini](https://gemini.google.com/app)、[Claude](https://claude.ai/)、[千问](https://www.qianwen.com/)（含 [Qwen](https://chat.qwen.ai/)）、[腾讯元宝](https://yuanbao.tencent.com/)、[Grok](https://grok.com/)、[智谱清言](https://chatglm.cn/) 和 [Perplexity](https://www.perplexity.ai/)。新增站点为首版适配，登录态回答结构仍待验证。
 
 各站共用一个 API 配置，追问会发给设置中选择的服务，与正在阅读的网站无关。默认本地模拟，选中「通货膨胀」或「购买力」即可体验日常购物示例。
 
@@ -38,6 +38,10 @@ Chrome 扩展管理页的名称与简介始终跟随浏览器界面语言。插�
 切换会清空未保存的密钥。新配置保存成功前，追问仍使用原配置。预设保存时只查询模型信息，不能保证余额或实际调用成功。可手动点「测试已保存的 API」发送一次短指令，不附带网页内容，可能计费。服务商的地区、注册和额度要求各有不同。请查阅 [Gemini 价格与数据使用](https://ai.google.dev/gemini-api/docs/pricing)，不要提交敏感信息。
 
 其他兼容服务在右上角选择「自定义 API」，输入 HTTPS 基础地址和模型 ID。支持 Bearer 认证的 Chat Completions，首次提问验证。选择已保存的服务商后可移除密钥，恢复模拟回答。
+
+## 模型配置
+
+v0.9.3 私有版使用内置模型，不向 GitHub 请求配置。仓库转公开后还需发布一次启用同步的版本。启用后，使用支持的网站时每隔至少 24 小时后台尝试读取一次公开的 config/models.json。GitHub 可看到网络 IP，请求不附带密钥、网页内容或对话。检查失败沿用有效缓存或内置模型。自定义 API 不跟随更新。
 
 ## 试一次追问
 

@@ -25,3 +25,7 @@
 - Chrome 通过 _locales 加载名称和简介，默认英语，葡萄牙语覆盖 pt_BR 和 pt_PT。插件手动切换仅影响运行时。i18n.js 按语言提供模型指令、引用字段名、测试指令和模拟文本。tests/locales.mjs 离线验证文案与请求体，发布包包含 _locales。
 
 - preferred 保存设置页上次选择，config 保存唯一生效配置。切换时不复用旧密钥。旧配置按 URL 和模型识别。时区与浏览器语言仅用于首次推荐，不读取 IP。Gemini 走 Google 的 OpenAI 兼容路径，DeepSeek 专有参数不会发往其他域。
+
+## 模型目录
+
+src/models.js 的 syncModels 默认关闭。公开版开启后，worker 处理请求时异步检查固定 GitHub Raw 地址，间隔至少 24 小时，超时 5 秒，上限 4096 字节。只接受完整的三家预设、严格字段和递增版本号。storage.local 单独保存 catalog 和 lastCheck，读取缓存时重新校验。设置页打开时和后台每次请求时解析模型，保留配置 ID 和历史。内置版本由 bundledVersion 标记，接口及密钥入口固定在 api.js。
