@@ -100,7 +100,7 @@
 
   function nativeMenu() {
     for (const button of document.querySelectorAll('button,[role="button"]')) {
-      if (!/^(询问\s*ChatGPT|Ask ChatGPT)$/i.test((button.ariaLabel || button.textContent).trim())) continue
+      if (!/^((?:询问|问问|Ask)\s*(?:ChatGPT|DeepSeek|豆包|Kimi|Gemini|Claude)|引用|引用回复|Quote|Reply|Explain|解释)$/i.test((button.ariaLabel || button.textContent).trim())) continue
       const r = button.getBoundingClientRect()
       if (r.width && Math.abs(r.bottom - anchor.top) < 85 && r.right >= anchor.left - 60 && r.left <= anchor.right + 60) return r
     }
@@ -278,8 +278,23 @@
 
   const excluded = 'button,textarea,input,nav,aside,header,footer,[role="textbox"],[role="navigation"],[data-user-message-bubble],[data-user-message-copy],[data-message-role="user"],[data-message-author-role="user"],[data-turn="user"]'
   const labels = 'h1,h2,h3,h4,h5,h6,[role="heading"]'
+  const doubao = '[data-testid="receive_message"] [data-testid="message_text_content"],[data-testid="receive_message"]'
+  const kimi = '.segment-assistant .segment-content,.segment-assistant'
+  const answerRoots = {
+    'chat.deepseek.com': '.ds-markdown,.ds-message--assistant',
+    'www.doubao.com': doubao, 'doubao.com': doubao,
+    'www.kimi.com': kimi, 'kimi.com': kimi, 'kimi.moonshot.cn': kimi,
+    'gemini.google.com': 'model-response message-content,model-response .markdown,model-response',
+    'claude.ai': '.font-claude-response,[data-testid="assistant-message"],[data-is-streaming] .standard-markdown'
+  }
+  const userRoots = '.ds-message--user,[data-testid="send_message"],.segment-user,user-query,user-query-content,[data-testid="user-message"],[data-role="user"]'
   function answerFor(element) {
     if (!element || element.isContentEditable || element.closest(excluded)) return null
+    if (location.hostname !== 'chatgpt.com') {
+      const selector = answerRoots[location.hostname]
+      if (!selector || element.closest(userRoots)) return null
+      return element.closest(selector + ',' + assistant + ',[data-turn="assistant"]')
+    }
     const turn = element.closest(assistant + ',[data-turn="assistant"]')
     if (turn) return turn
 
@@ -304,7 +319,9 @@
   let releasePoint
   function mount() {
     const html = document.documentElement
-    const dark = html.classList.contains('dark') || getComputedStyle(html).colorScheme === 'dark'
+    const dark = [html,document.body].some(el=>
+      el.matches('.dark,.dark-theme,.dark-mode,.theme-dark,[data-theme="dark"],[data-color-mode="dark"],[data-mode="dark"],[data-prefers-color-scheme="dark"]') ||
+      getComputedStyle(el).colorScheme === 'dark')
     for (const el of [ask, panel]) el.classList.toggle('dark', dark)
     document.body.append(host)
   }
@@ -656,6 +673,9 @@
   new ResizeObserver(place).observe(panel)
   window.addEventListener('pagehide', reset)
   window.navigation?.addEventListener('currententrychange', event => {
-    if (new URL(event.from.url).pathname !== location.pathname) reset()
+    const from = new URL(event.from.url)
+    if (from.pathname !== location.pathname || (location.hostname !== 'chatgpt.com' &&
+      ['chatId','chat_id','conversation_id','conversationId','session_id'].some(key=>
+        from.searchParams.get(key) !== new URL(location.href).searchParams.get(key)))) reset()
   })
 })()

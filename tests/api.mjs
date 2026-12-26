@@ -332,6 +332,55 @@ try {
   assert.equal(await draft.inputValue(),'断流时写到一半')
   assert.equal(await ui.locator('.partial').count(),0)
   console.log('PASS streaming, UTF-8 split, JSON fallback and interruption')
+  const sites=[
+    ['chat.deepseek.com/a/chat/s/one','<div class="ds-markdown">TEXT</div>','<div class="ds-message--user">USER</div>'],
+    ['www.doubao.com/chat/one','<div data-testid="receive_message"><div data-testid="message_text_content">TEXT</div></div>','<div data-testid="send_message">USER</div>'],
+    ['www.kimi.com/chat/one','<div class="segment-assistant"><div class="segment-content">TEXT</div></div>','<div class="segment-user">USER</div>'],
+    ['gemini.google.com/app/one','<model-response><message-content>TEXT</message-content></model-response>','<user-query>USER</user-query>'],
+    ['claude.ai/chat/one','<div class="font-claude-response">TEXT</div>','<div data-testid="user-message">USER</div>']
+  ]
+  const platform=await ctx.newPage()
+  await worker.evaluate(()=>{
+    globalThis.siteCalls=[]
+    globalThis.fetch=async (url,opts)=>{
+      siteCalls.push(JSON.parse(opts.body))
+      return Response.json({choices:[{message:{content:'跨平台回答'}}]})
+    }
+  })
+  const popup=platform.locator('waitwhat-panel')
+  for(const [path,reply,user] of sites){
+    const body='<meta charset="utf-8"><body data-theme="dark"><main>'+
+      user.replace('USER',reply.replace('TEXT','<i>用户文字</i>'))+
+      reply.replace('TEXT','附近上下文<b>梯度下降</b>')+
+      '<div contenteditable="true">私密草稿</div></main>'
+    await platform.route('**/*',route=>route.fulfill({contentType:'text/html',body}),{times:1})
+    await platform.goto('https://'+path)
+    const selectText=selector=>platform.locator(selector).evaluate(el=>getSelection().selectAllChildren(el))
+    for(const selector of ['i','[contenteditable]']){
+      await selectText(selector)
+      await platform.waitForTimeout(130)
+      assert.equal(await popup.count(),0,path)
+    }
+    await selectText('b')
+    await popup.locator('#ask').click()
+    await popup.locator('section.dark').waitFor()
+    await popup.getByText('example.org').waitFor()
+    await popup.getByText('解释一下').click()
+    await popup.getByText('跨平台回答').waitFor()
+    const sent=await worker.evaluate(()=>siteCalls.at(-1))
+    assert.match(sent.messages[1].content,/附近上下文/)
+    assert.doesNotMatch(JSON.stringify(sent),/用户文字|私密草稿/)
+    assert.equal(sent.messages.length,3)
+    await popup.locator('#close').click()
+    await platform.locator('b').click()
+    await popup.getByText('跨平台回答').waitFor()
+    await platform.evaluate(()=>history.pushState({},'','/chat/two'))
+    await popup.waitFor({state:'detached'})
+    assert.equal(await platform.locator('[contenteditable]').textContent(),'私密草稿')
+    console.log('PASS fixture',path)
+  }
+  assert.equal(await worker.evaluate(()=>siteCalls.length),sites.length)
+  await platform.close()
   await settings.click('#remove')
   await settings.getByText('已移除密钥。').waitFor()
   assert.deepEqual(await settings.evaluate(()=>chrome.storage.local.get()),{})

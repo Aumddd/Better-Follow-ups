@@ -1,14 +1,21 @@
 {
   "manifest_version": 3,
   "name": "WaitWhat · 更好的插嘴",
-  "version": "0.6.1",
-  "description": "在 ChatGPT 回答中选中文字，原地追问。支持自带 API Key 或本地模拟。",
+  "version": "0.7.0",
+  "description": "在 ChatGPT、DeepSeek、豆包、Kimi、Gemini 和 Claude 回答中选中文字，原地追问。支持自带 API Key 或本地模拟。",
   "action": {"default_popup": "settings.html", "default_title": "WaitWhat · API 设置"},
   "background": {"service_worker": "worker.js"},
   "permissions": ["storage"],
   "optional_host_permissions": ["https://*/*"],
   "content_scripts": [{
-    "matches": ["https://chatgpt.com/*"],
+    "matches": [
+      "https://chatgpt.com/*",
+      "https://chat.deepseek.com/*",
+      "https://www.doubao.com/*", "https://doubao.com/*",
+      "https://www.kimi.com/*", "https://kimi.com/*", "https://kimi.moonshot.cn/*",
+      "https://gemini.google.com/*",
+      "https://claude.ai/*"
+    ],
     "css": ["marks.css"],
     "js": ["mock.js", "formatter.js", "content.js"]
   }]

@@ -48,7 +48,7 @@ document.querySelector('form').onsubmit = async event => {
     await chrome.storage.local.set({config})
     await revoke(current,config)
     display(config)
-    status.textContent=verify ? '验证成功，可以回到 ChatGPT 追问了。' : '已保存，首次提问时验证接口。'
+    status.textContent=verify ? '验证成功，可以回到对话页 追问了。' : '已保存，首次提问时验证接口。'
   } catch (error) {
     status.textContent=explain(error)
   } finally { save.disabled = remove.disabled = get('test').disabled = false }

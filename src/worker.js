@@ -1,5 +1,11 @@
 importScripts('api.js')
 
+// Only accept top-level content scripts from the exact HTTPS sites in the manifest.
+const sites = new Set(chrome.runtime.getManifest().content_scripts[0].matches.map(pattern=>new URL(pattern).origin))
+function trusted(sender) {
+  return sender?.frameId === 0 && sites.has(sender.origin)
+}
+
 async function handle(msg,onText,signal) {
   await ready
   const {config} = await chrome.storage.local.get('config')
@@ -18,14 +24,14 @@ async function handle(msg,onText,signal) {
 }
 
 chrome.runtime.onMessage.addListener((msg,sender,respond)=>{
-  if (sender.origin !== 'https://chatgpt.com' || msg?.type !== 'mode') return
+  if (!trusted(sender) || msg?.type !== 'mode') return
   handle(msg).then(respond,()=>respond({error:'无法读取配置，请重新加载插件。'}))
   return true
 })
 
 // A separate port keeps simultaneous branches and tabs independent.
 chrome.runtime.onConnect.addListener(port=>{
-  if (port.name !== 'answer' || port.sender.origin !== 'https://chatgpt.com') return port.disconnect()
+  if (port.name !== 'answer' || !trusted(port.sender)) return port.disconnect()
   const controller = new AbortController()
   port.onDisconnect.addListener(()=>controller.abort())
   async function start(msg) {

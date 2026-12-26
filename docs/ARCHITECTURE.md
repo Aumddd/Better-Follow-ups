@@ -1,13 +1,13 @@
-# 0.6.1 实际架构
+# 0.7.0 实际架构
 
-- src/manifest.json 仅匹配 https://chatgpt.com/* 顶层页面。设置弹窗和后台工作线程共享 api.js。storage 权限保存本地配置，HTTPS 主机权限按需申请。
+- src/manifest.json 仅匹配 ChatGPT、DeepSeek、豆包、Kimi、Gemini、Claude 的指定 HTTPS 顶层页面。设置弹窗和后台工作线程共享 api.js。storage 权限保存本地配置，HTTPS 主机权限按需申请。
 - content.js 等待选区稳定 65 毫秒，按 Range 的首尾校验同一条回答。支持 data-message-author-role、data-message-role 的 assistant 值和 data-assistant-markdown-root。也会检查 data-turn、分离的发言标题和 Markdown 正文。无法确定发言者时，在对话页面回退到局部段落或选区所在元素，跳过可识别的用户消息和编辑区。依赖站点 DOM，改版时先核查这些标记。
 - 点击入口才从本条消息截取选区前后各最多 480 个 UTF-16 码元。选文、上下文、支线历史只留在内存。mock.js 按术语、问题和轮次返回预设文本，用 240 毫秒延时模拟等待。
 - 开放式 Shadow DOM 隔离样式，不构成保密边界。选文和用户输入通过 textContent 写入。助手回答使用随包提供的 markdown-it 和 KaTeX 渲染为 HTML 和 MathML。关闭原始 HTML、远程图片和受信任 TeX 指令，链接只允许 HTTP(S)。支线历史保留源文本。浮窗固定定位，优先使用右侧 280–370 像素的空白，其次左侧，再按上下空间定位，历史内部滚动。聚焦使用 preventScroll，不回写主页面滚动位置。收起保留 Range、草稿、历史和滚动位置。marks.css 配合 CSS Custom Highlight 绘制虚线，按点击坐标匹配 Range。单击等待 300 毫秒，期间再次按下或产生选区则取消。按根支线判断收起或重开。离开页面或路径变化时清空支线，已发出的请求不保证取消。
 - tests/browser.mjs 在真实 Chromium 中加载扩展，拦截页面请求并返回固定 HTML。tests/live.mjs 独立验证在线页面，不由默认测试触发。
 - 标题栏通过 Pointer Events 捕获拖动。手动坐标和宽度仅在当前支线内存中保留，place 按视口限制位置，双击标题栏清除手动坐标。
 
-- settings.html / settings.js 管理可选密钥，chrome.storage.local 限制 TRUSTED_CONTEXTS。DeepSeek 保存时 GET /models，自定义兼容地址首次提问验证。worker.js 仅接收 chatgpt.com 扩展脚本消息，按本机配置 POST /chat/completions，不跟随重定向。选文、上下文与最近 12 条同配置历史由内容脚本组装，配置 ID 用于防止换源误发。对话请求 90 秒超时，不自动重试。
+- settings.html / settings.js 管理可选密钥，chrome.storage.local 限制 TRUSTED_CONTEXTS。DeepSeek 保存时 GET /models，自定义兼容地址首次提问验证。worker.js 从 manifest 的 matches 提取精确来源，仅接收这些站点顶层扩展脚本的消息，按本机配置 POST /chat/completions，不跟随重定向。选文、上下文与最近 12 条同配置历史由内容脚本组装，配置 ID 用于防止换源误发。对话请求 90 秒超时，不自动重试。
 - API 设置仅从 Chrome 工具栏的扩展弹窗打开。获取密钥链接来自 [DeepSeek 文档](https://api-docs.deepseek.com/)，使用新标签页并隔离 opener，不传选文或配置。
 
 - 每次追问创建独立的 runtime.Port。后台解码 SSE，逐段转发正文，浮窗约每 55 毫秒更新一次。收到结束标志后提交完整回答，意外断流保留已有正文，无正文时优先保留新草稿，否则恢复原问题。普通 JSON 可直接显示。设置页测试共享请求函数，仅提交一条固定用户消息。
@@ -18,3 +18,5 @@
 - 停止生成只断开当前支线的 Port，后台 onDisconnect 触发 AbortController。收到的片段作为本轮回答保留，空回答恢复输入，不自动重试。收起浮窗不会主动停止。
 
 - 生成中允许编辑草稿，pending 阻止重复发送。每次解析累计文本后复用未变化的前缀节点，只替换变化处及后续内容。生成结束复用最后一行，断流片段保留在当前支线历史。
+
+- 新增站点采用专用回答容器及明确的助手角色属性，排除用户消息、输入区和导航，不使用 ChatGPT 的段落回退。路径或常见会话 ID 参数变化时清空支线。网页来源与 API 服务互相独立。
