@@ -77,6 +77,11 @@ try {
     assert.equal(await settings.inputValue('#key'),'unsaved-test')
     assert.equal(await ui.locator('textarea').inputValue(),'保留支线草稿')
     assert.equal(await ui.locator('#language').count(),0)
+    await settings.click('#test')
+    await settings.waitForFunction(()=>!document.querySelector('#test').disabled)
+    assert.equal(await settings.evaluate(()=>probe.messages[0].content),await settings.evaluate(()=>wwLang.copy.probe))
+    assert.equal(await settings.evaluate(()=>probe.messages.length),1)
+    assert.equal(await settings.evaluate(()=>document.body.scrollWidth<=document.documentElement.clientWidth),true)
     if(code==='en'){
       assert.equal(await ui.locator('header strong').innerText(),'Ask')
       assert.equal(await settings.innerText('#save'),'Verify and save')

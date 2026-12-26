@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "WaitWhat · 更好的插嘴",
-  "version": "0.9.0",
-  "description": "在 ChatGPT、DeepSeek、豆包、Kimi、Gemini、Claude、千问、元宝、Grok、智谱清言和 Perplexity 回答中选中文字，原地追问。支持自带 API Key 或本地模拟。",
+  "default_locale": "en",
+  "name": "__MSG_name__",
+  "version": "0.9.1",
+  "description": "__MSG_description__",
   "action": {"default_popup": "settings.html", "default_title": "WaitWhat"},
   "background": {"service_worker": "worker.js"},
   "permissions": ["storage"],

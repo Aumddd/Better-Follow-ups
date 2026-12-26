@@ -110,7 +110,7 @@
     quick.firstElementChild.textContent=t('解释一下')
     quick.lastElementChild.textContent=t('举个例子')
     input.placeholder=t('想问些什么？')
-    input.setAttribute('aria-label',wwLang.code==='zh-CN'?'问题':input.placeholder)
+    input.setAttribute('aria-label',wwLang.copy.question)
     if (branch) sync()
     if (host.isConnected) place()
   }

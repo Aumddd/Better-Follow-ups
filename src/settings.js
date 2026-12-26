@@ -4,6 +4,7 @@ const save = get('save'), remove = get('remove'), status = document.querySelecto
 const {t} = wwLang
 const language = get('language')
 const fields = Object.entries({
+  'label[for=key]':'API Key',
   'a':'获取 DeepSeek API Key ↗',
   'summary':'其他兼容接口',
   'details label':'API 基础地址',
@@ -47,7 +48,7 @@ function display(config) {
 function updateLabels() {
   const config=current
   const custom=config && config.base !== defaults.base
-  key.placeholder=config?t('已保存 · 输入新密钥替换'):wwLang.code==='zh-CN'?'粘贴 DeepSeek API Key':'DeepSeek API Key'
+  key.placeholder=config?t('已保存 · 输入新密钥替换'):wwLang.copy.placeholder
   get('mode').textContent = !config ? t('模拟回答') : custom ? t('自定义 API') : 'DeepSeek Flash'
   remove.hidden = get('probe').hidden = !config
   label()
@@ -108,7 +109,7 @@ get('test').onclick = async event => {
   status.textContent=t('正在测试已保存的模型…')
   let chunks = 0
   try {
-    const answer = await request(current,[{role:'user',content:'只回复 OK'}],()=>chunks++)
+    const answer = await request(current,[{role:'user',content:wwLang.copy.probe}],()=>chunks++)
     status.textContent=t(answer.trim() !== 'OK' ? '收到的回答不是 OK。' :
       chunks ? '测试成功，收到流式回答 OK。' : '测试成功，收到普通回答 OK。')
   } catch (error) { status.textContent=t(explain(error)) }

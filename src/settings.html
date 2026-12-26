@@ -6,13 +6,13 @@
   :root{color-scheme:light dark;--muted:light-dark(#666,#bbb);--line:light-dark(#ddd,#505050)}
   body{width:310px;padding:20px;margin:0;font:14px/1.55 system-ui,sans-serif}
   @media (min-width:480px){body{margin:8vh auto;border:1px solid var(--line);border-radius:18px}}
-  a{float:right;color:inherit;font-size:13px;text-underline-offset:3px}
+  a{float:right;max-width:70%;text-align:right;color:inherit;font-size:13px;text-underline-offset:3px}
   a:hover{color:LinkText}
   header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
   strong{font-size:17px}
   small,p,summary{color:var(--muted);font-size:12px}
   input,button{font:inherit;padding:9px 11px;border-radius:10px}
-  input{box-sizing:border-box;width:100%;border:1px solid var(--line);background:transparent;margin:5px 0 10px}
+  input{clear:both;display:block;box-sizing:border-box;width:100%;border:1px solid var(--line);background:transparent;margin:5px 0 10px}
   button,summary{cursor:pointer}
   button{border:none;background:CanvasText;color:Canvas;width:100%;font-weight:500}
   button:disabled{opacity:.5}

@@ -26,7 +26,7 @@ try {
     <!doctype html><html lang="zh"><meta charset="utf-8"><style>body{font:18px/2 system-ui;margin:0 auto;width:80%}
     main{height:100vh;overflow:auto}article{padding:1000px 0}</style>
     <main><article><div data-message-author-role="user"><span>自己的问题</span></div>
-    <div data-message-author-role="assistant">联邦学习中，我们使用<b>梯度下降</b>进行优化。</div>
+    <div data-message-author-role="assistant">物价普遍上涨称为<b>通货膨胀</b>。</div>
     <textarea>未发送的草稿</textarea></article></main></html>`}))
   await page.goto('https://chatgpt.com/c/test')
   await page.locator('main').evaluate(el=>el.scrollTop=830)
@@ -36,18 +36,18 @@ try {
   const open = async () => {
     await select('b')
     await panel.locator('#ask').click()
-    assert.equal(await panel.locator('blockquote').innerText(),'梯度下降')
+    assert.equal(await panel.locator('blockquote').innerText(),'通货膨胀')
   }
   const input = panel.locator('textarea')
   await open()
   await input.fill('什么意思？')
   await input.press('Enter')
   await panel.locator('.assistant').waitFor()
-  assert.match(await panel.locator('.assistant').innerText(),/联邦学习/)
+  assert.match(await panel.locator('.assistant').innerText(),/价格普遍上涨/)
   await input.fill('举例')
   await panel.locator('#send').click()
   await panel.locator('.assistant').nth(1).waitFor()
-  assert.match(await panel.locator('.assistant').last().innerText(),/下山/)
+  assert.match(await panel.locator('.assistant').last().innerText(),/日用品/)
   await panel.locator('#close').click()
   assert.equal(await panel.count(),0)
   assert.equal(await page.locator('main').evaluate(el=>el.scrollTop),830)
@@ -142,8 +142,8 @@ try {
   await panel.waitFor({state:'detached'})
   // Some signed-in layouts only expose speaker headings.
   await page.locator('article').evaluate(el => {
-    el.innerHTML = '<h5>你说：</h5><div><span>梯度下降</span></div>' +
-      '<h6>ChatGPT 说：</h6><div><p><b>梯度下降</b>（Gradient Descent）</p></div>'
+    el.innerHTML = '<h5>你说：</h5><div><span>通货膨胀</span></div>' +
+      '<h6>ChatGPT 说：</h6><div><p><b>通货膨胀</b>（Inflation）</p></div>'
     el.querySelectorAll('h5,h6,p').forEach(e => e.style.margin = '0')
     el.parentElement.scrollTop = 950
   })
@@ -155,7 +155,7 @@ try {
   console.log('PASS heading-only assistant and user turns')
   await page.locator('article').evaluate(el => {
     el.innerHTML = '<div><h4>你说：</h4></div><p><span>自己的问题</span></p>' +
-      '<div><h4>ChatGPT 说：</h4></div><div></div><div><p><b>梯度下降</b>（Gradient Descent）</p></div>'
+      '<div><h4>ChatGPT 说：</h4></div><div></div><div><p><b>通货膨胀</b>（Inflation）</p></div>'
     el.querySelectorAll('h4,p').forEach(e => e.style.margin = '0')
   })
   await select('span')
@@ -164,7 +164,7 @@ try {
   await open()
   await panel.locator('#close').click()
   await page.locator('article').evaluate(el => {
-    el.innerHTML = '<p><b>梯度下降</b>（Gradient Descent）</p>'
+    el.innerHTML = '<p><b>通货膨胀</b>（Inflation）</p>'
   })
   await select('b')
   await panel.locator('#ask').waitFor()
@@ -177,11 +177,11 @@ try {
   await page.locator('main').evaluate(el => el.scrollTop += 2)
   await page.waitForTimeout(150)
   await panel.locator('#ask').click()
-  assert.equal(await panel.locator('blockquote').innerText(),'梯度下降')
+  assert.equal(await panel.locator('blockquote').innerText(),'通货膨胀')
   await panel.locator('#close').click()
   for (const outer of ['<div contenteditable="true">', '<nav>', '<div data-user-message-bubble>']) {
     await page.locator('article').evaluate((el, tag) => {
-      el.innerHTML = tag + '<b>梯度下降</b>'
+      el.innerHTML = tag + '<b>通货膨胀</b>'
     }, outer)
     await select('b')
     await page.waitForTimeout(160)
@@ -190,7 +190,7 @@ try {
   console.log('PASS wrapped headings, plain prose, scroll, native menu and excluded areas')
   await page.setViewportSize({width:1550,height:800})
   await page.locator('article').evaluate(el=>{
-    el.innerHTML='<p style="width:630px;margin:auto"><b>梯度下降</b>和<i>联邦学习</i></p>'
+    el.innerHTML='<p style="width:630px;margin:auto"><b>通货膨胀</b>和<i>购买力</i></p>'
     const rect=el.querySelector('b').getBoundingClientRect()
     const native=document.querySelector('body > button')
     native.style.cssText='position:fixed;top:'+(rect.top-38)+'px;left:'+rect.left+'px;height:32px'
@@ -225,10 +225,10 @@ try {
   await panel.locator('#ask').click()
   await panel.getByText('解释一下').click()
   await panel.locator('.assistant').waitFor()
-  assert.match(await panel.locator('.assistant').innerText(),/参与方/)
+  assert.match(await panel.locator('.assistant').innerText(),/购买力/)
   await panel.locator('#close').click()
   await page.locator('b').click()
-  assert.match(await panel.locator('.assistant').innerText(),/下山/)
+  assert.match(await panel.locator('.assistant').innerText(),/日用品/)
   const reopened = await panel.locator('section').boundingBox()
   assert.equal(reopened.x,moved.x)
   assert.equal(reopened.y,moved.y)

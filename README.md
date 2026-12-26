@@ -2,9 +2,9 @@
 
 在 AI 长回答中遇到陌生概念时，选中文字，点击「追问」，在原文旁边继续问。关闭浮窗后接着读，主对话和输入框里的草稿保持原样。
 
-**v0.9.0 支持 11 个平台**，包括 [ChatGPT](https://chatgpt.com/)、[DeepSeek](https://chat.deepseek.com/)、[豆包](https://www.doubao.com/chat/)、[Kimi](https://www.kimi.com/)、[Gemini](https://gemini.google.com/app)、[Claude](https://claude.ai/)、[千问](https://www.qianwen.com/)（含 [Qwen](https://chat.qwen.ai/)）、[腾讯元宝](https://yuanbao.tencent.com/)、[Grok](https://grok.com/)、[智谱清言](https://chatglm.cn/) 和 [Perplexity](https://www.perplexity.ai/)。新增站点为首版适配，登录态回答结构仍待验证。
+**v0.9.1 支持 11 个平台**，包括 [ChatGPT](https://chatgpt.com/)、[DeepSeek](https://chat.deepseek.com/)、[豆包](https://www.doubao.com/chat/)、[Kimi](https://www.kimi.com/)、[Gemini](https://gemini.google.com/app)、[Claude](https://claude.ai/)、[千问](https://www.qianwen.com/)（含 [Qwen](https://chat.qwen.ai/)）、[腾讯元宝](https://yuanbao.tencent.com/)、[Grok](https://grok.com/)、[智谱清言](https://chatglm.cn/) 和 [Perplexity](https://www.perplexity.ai/)。新增站点为首版适配，登录态回答结构仍待验证。
 
-各站共用一个 API 配置，追问会发给设置中选择的服务，与正在阅读的网站无关。 默认本地模拟，「梯度下降」和「联邦学习」有预设讲解。
+各站共用一个 API 配置，追问会发给设置中选择的服务，与正在阅读的网站无关。默认本地模拟，选中「通货膨胀」或「购买力」即可体验日常购物示例。
 
 ![早期版本在 ChatGPT 回答中对梯度下降进行两轮追问](docs/images/preview.png)
 
@@ -12,7 +12,7 @@
 
 打开 Chrome 工具栏里的 WaitWhat，点击设置底部的地球按钮。每点一次切到下一种语言，最后回到简体中文。顺序为简体中文 → English → 日本語 → 한국어 → Español → Français → Deutsch → Português → Русский → 繁體中文。
 
-首次使用跟随浏览器界面语言，未覆盖的语言默认英语。手动选择只存本机，所有网站共用。新追问会在原请求中指定默认回答语言，也可在问题中明确指定其他语言。切换时不会重新发送或翻译已有消息。模拟模式提供简短的本地示例。
+Chrome 扩展管理页的名称与简介始终跟随浏览器界面语言。插件内部首次使用跟随浏览器界面语言，未覆盖的语言默认英语。手动选择只存本机，所有网站共用。新追问会在原请求中指定默认回答语言，也可在问题中明确指定其他语言。切换时不会重新发送或翻译已有消息。模拟模式提供简短的本地示例。
 
 ## 安装到 Chrome
 
@@ -33,7 +33,7 @@
 
 ## 试一次追问
 
-在支持站点的一条 AI 回答里拖选「梯度下降」，点击选区旁的「追问」，点击「解释一下」或「举个例子」，也可以输入自己的问题。
+在支持站点的一条 AI 回答里拖选「通货膨胀」，点击选区旁的「追问」，点击「解释一下」或「举个例子」，也可以输入自己的问题。
 
 - 按住浮窗顶部标题栏拖动，双击标题栏恢复自动定位。收起后重新打开同一支线会保留手动位置。
 - **Enter** 发送，**Shift + Enter** 换行。
@@ -44,7 +44,7 @@
 
 ## 回答排版
 
-选中「梯度下降」，在模拟模式输入「写出更新公式」，即可体验公式、加粗和列表。支持 Markdown 标题、引用、表格、链接、行内代码和代码块。长代码、宽公式和表格可以在浮窗内横向滚动。只格式化助手回答，问题保持原样。接入支持流式输出的服务后，回答会逐步显示。若服务直接返回普通 JSON，则一次显示全文。
+支持 Markdown 标题、引用、表格、链接、行内代码和代码块。长代码、宽公式和表格可以在浮窗内横向滚动。只格式化助手回答，问题保持原样。接入支持流式输出的服务后，回答会逐步显示。若服务直接返回普通 JSON，则一次显示全文。
 
 ## 权限与隐私
 
@@ -70,7 +70,7 @@ npm test
 
 默认测试在 Chromium 中加载扩展，使用固定页面检查选区、连续追问、草稿、滚动位置和关闭行为，不访问真实对话。API 测试使用临时预授权副本和假接口，不需要真实密钥。
 
-可选在线测试使用独立临时浏览器，**会向 ChatGPT 发送一条联邦学习示例问题**，再进行两轮本地模拟追问。截图保存在 `test-results/`。匿名访问限制和网页改版可能影响测试。
+可选在线测试使用独立临时浏览器，**会向 ChatGPT 发送一条通货膨胀示例问题**，再进行两轮本地模拟追问。截图保存在 `test-results/`。匿名访问限制和网页改版可能影响测试。
 
 ```sh
 LIVE=1 node tests/live.mjs

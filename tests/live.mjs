@@ -11,7 +11,7 @@ try {
   await page.goto('https://chatgpt.com/',{waitUntil:'domcontentloaded'})
   await page.waitForTimeout(4000)
   const composer=page.locator('[contenteditable=true]:visible,textarea:visible').first()
-  await composer.fill('请用五段中文解释联邦学习和梯度下降。')
+  await composer.fill('请用五段中文解释购买力和通货膨胀。')
   await composer.press('Enter')
   const answer=page.locator('[data-message-role="assistant"],[data-message-author-role="assistant"]').last()
   await answer.waitFor()
@@ -21,7 +21,7 @@ try {
     const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT)
     const matches=[]
     while(w.nextNode()){
-      const node=w.currentNode, i=node.data.indexOf('梯度下降')
+      const node=w.currentNode, i=node.data.indexOf('通货膨胀')
       if(i<0) continue
       const r=new Range()
       r.setStart(node,i)
