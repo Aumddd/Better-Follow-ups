@@ -1,4 +1,4 @@
-# Privacy · Better Interjections 0.9.5
+# Privacy · Better Interjections 0.9.6
 
 [简体中文](#zh-cn)
 
@@ -18,7 +18,7 @@ The toolbar settings store your language, provider preference and active API con
 
 <a id="zh-cn"></a>
 
-# 隐私说明 · 更好的插嘴 0.9.5
+# 隐私说明 · 更好的插嘴 0.9.6
 
 扩展没有使用统计或开发者中转服务。模拟模式不请求模型。本私有版本不向 GitHub 请求模型配置。
 

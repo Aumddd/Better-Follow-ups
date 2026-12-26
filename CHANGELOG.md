@@ -1,5 +1,10 @@
 # 版本记录
 
+## v0.9.6 · Better Interjections
+
+- The extension name stays in English across all languages. Repository links now point to Aumddd/Better-Interjections.
+- 扩展名称统一显示英文，界面语言仍可切换。更新仓库链接，继续保持私有。
+
 ## v0.9.5 · Better Interjections · 更好的插嘴
 
 - Renamed the extension, settings and release archive. Existing settings and permissions are unchanged.

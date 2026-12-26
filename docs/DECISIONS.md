@@ -40,3 +40,7 @@
 ## v0.9.5 项目名称
 
 中文使用「更好的插嘴」，其他语言使用 Better Interjections。沿用 Aumddd/WaitWhat 仓库路径、历史版权声明及内部标识，避免旧链接失效。
+
+## v0.9.6 仓库改名
+
+同一私有仓库改名为 Aumddd/Better-Interjections。扩展名称统一使用 Better Interjections，中文项目名沿用「更好的插嘴」。

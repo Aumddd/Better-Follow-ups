@@ -8,7 +8,7 @@ Select a phrase in an AI response and ask a question beside it. Close the panel 
 
 ## Install in Chrome
 
-1. Download `Better-Interjections-*.zip` from the [latest release](https://github.com/Aumddd/WaitWhat/releases/latest). Extract it to a folder you can keep.
+1. Download `Better-Interjections-*.zip` from the [latest release](https://github.com/Aumddd/Better-Interjections/releases/latest). Extract it to a folder you can keep.
 2. Open `chrome://extensions/`, turn on **Developer mode** and click **Load unpacked**.
 3. Choose the folder containing `manifest.json`. If you cloned the repository or downloaded its source, choose **src**.
 4. Allow access to the sites you use and refresh any open chat tabs.

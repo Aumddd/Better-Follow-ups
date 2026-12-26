@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 export PATH="$HOME/.local/bin:$PATH"
-repo=Aumddd/WaitWhat
+repo=Aumddd/Better-Interjections
 check_tree() {
   [[ "$(git branch --show-current)" == main && -z "$(git status --porcelain)" ]] || {
     echo '请先在 main 提交版本改动并清理工作区。' >&2
