@@ -5,8 +5,15 @@ import MarkdownIt from 'markdown-it'
 const md = new MarkdownIt()
 const read = file => readFileSync(file,'utf8')
 for (const file of ['README.md','README.zh-CN.md','PRIVACY.md','SECURITY.md','CONTRIBUTING.md']) {
-  const links = md.parse(read(file),{}).flatMap(token => token.children || [])
+  const source=read(file)
+  const links = md.parse(source,{}).flatMap(token => token.children || [])
     .map(token=>token.attrGet('href') || token.attrGet('src')).filter(Boolean)
+  links.push(...Array.from(source.matchAll(/<img src="([^"]+)"/g),m=>m[1]))
+  if (file.startsWith('README')) {
+    const lang=file==='README.md'?'en':'zh-CN'
+    assert.deepEqual(links.filter(url=>url.startsWith('docs/images/')),
+      ['demo','settings'].map(name=>'docs/images/'+name+'-'+lang+'.png'))
+  }
   if (file.startsWith('README')) assert.equal(links[0],file==='README.md'?'README.zh-CN.md':'README.md')
   for (const url of links) {
     if (url.startsWith('https://')) continue
