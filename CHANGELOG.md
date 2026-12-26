@@ -1,5 +1,11 @@
 # 版本记录
 
+## v0.9.4 · Open-source preparation / 开源准备
+
+- English README with a Simplified Chinese switch, bilingual privacy, security and contribution guides.
+- 英文首页与简体中文互切，补充双语隐私、安全与贡献说明。安装包附 MIT 许可证与第三方声明。
+- Repository remains private. Remote model sync stays off. 仓库保持私有，远程同步保持关闭。
+
 ## v0.9.3 · 模型配置
 
 - 加入模型配置表、版本校验、后台检查与失败回退。私有版关闭远程请求，默认模型不变。

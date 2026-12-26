@@ -1,10 +1,11 @@
 {
   "name": "waitwhat",
-  "version": "0.9.3",
+  "version": "0.9.4",
   "private": true,
+  "license": "MIT",
   "scripts": {
     "build": "node scripts/build-formatter.mjs",
-    "test": "node tests/models.mjs && node tests/locales.mjs && node tests/browser.mjs && node tests/api.mjs"
+    "test": "node tests/docs.mjs && node tests/models.mjs && node tests/locales.mjs && node tests/browser.mjs && node tests/api.mjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2",
