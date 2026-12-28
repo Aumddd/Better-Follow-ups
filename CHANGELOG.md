@@ -1,5 +1,12 @@
 # Release notes · 版本记录
 
+## v1.0.3 · Keep the entry beside the selection
+
+- Keep the Ask entry next to the selected text unless it actually overlaps a nearby native action. Check visible controls, including open shadow roots, and move to the nearest clear spot.
+- 追问入口默认贴近选区，只有实际遮住网页操作时才移到最近空位，并检查开放式 Shadow DOM 中的可见控件。
+- Regression fixtures cover all 12 site URLs, overlap, and Kimi distance. Real signed-in pages still need retesting after update.
+- 回归覆盖 12 个站点 URL、按钮碰撞和 Kimi 入口距离。更新后仍需在真实登录页面复测。
+
 ## v1.0.2 · Semantic answer detection
 
 - Added fallback detection for common semantic assistant role and test attributes when site-specific class names change.

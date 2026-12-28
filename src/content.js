@@ -117,19 +117,45 @@
   translate()
   chrome.runtime.sendMessage({type:'mode'}).then(r=>translate(r.locale)).catch(()=>{})
 
-  function nativeMenu() {
-    const candidates = []
-    for (const control of document.querySelectorAll('button,[role="button"],[role="menuitem"]')) {
-      if (host.contains(control) || control.disabled || control.getAttribute('aria-hidden')==='true') continue
-      const style = getComputedStyle(control)
-      if (style.visibility==='hidden' || style.display==='none' || Number(style.opacity)===0) continue
-      const r = control.getBoundingClientRect()
-      if (r.width < 16 || r.height < 16 || r.bottom < 0 || r.top > innerHeight) continue
-      const vertical = Math.min(Math.abs(r.bottom-anchor.top),Math.abs(anchor.bottom-r.top))
-      const horizontal = r.right >= anchor.left-80 && r.left <= anchor.right+80
-      if (vertical <= 92 && horizontal) candidates.push({r,score:vertical+Math.max(0,anchor.left-r.right,r.left-anchor.right)*.15})
+  function nearbyControls() {
+    const found = new Set()
+    const roots = [document]
+    while (roots.length) {
+      const root = roots.pop()
+      for (const control of root.querySelectorAll('button,[role="button"],[role="menuitem"],[role="toolbar"],[class*="selection-toolbar" i]')) {
+        if (host.contains(control) || control.disabled || control.getAttribute('aria-hidden')==='true') continue
+        const style = getComputedStyle(control)
+        if (style.visibility==='hidden' || style.display==='none' || Number(style.opacity)===0) continue
+        const r = control.getBoundingClientRect()
+        if (r.width < 12 || r.height < 12 || r.bottom < 0 || r.top > innerHeight) continue
+        if (r.right < anchor.left-100 || r.left > anchor.right+100 ||
+            r.bottom < anchor.top-100 || r.top > anchor.bottom+100) continue
+        found.add(r)
+      }
+      for (const el of root.querySelectorAll('*')) if (el.shadowRoot) roots.push(el.shadowRoot)
     }
-    return candidates.sort((a,b)=>a.score-b.score)[0]?.r
+    return [...found]
+  }
+
+  function avoidNativeOverlap(x,y,width,height) {
+    const obstacles=nearbyControls()
+    const gap=8
+    const collides=(left,top,r)=>left<r.right+gap && left+width>r.left-gap &&
+      top<r.bottom+gap && top+height>r.top-gap
+    const controls=obstacles.filter(r=>collides(x,y,r))
+    if (!controls.length) return {x,y}
+    const candidates=[{x,y}]
+    for (const r of controls) candidates.push(
+      {x:r.right+gap,y:anchor.top+(anchor.height-height)/2},
+      {x:r.left-width-gap,y:anchor.top+(anchor.height-height)/2},
+      {x:anchor.left+(anchor.width-width)/2,y:r.bottom+gap},
+      {x:anchor.left+(anchor.width-width)/2,y:r.top-height-gap}
+    )
+    const cx=anchor.left+anchor.width/2,cy=anchor.top+anchor.height/2
+    return candidates.map(point=>({...point,score:Math.hypot(point.x+width/2-cx,point.y+height/2-cy)}))
+      .filter(point=>point.x>=10 && point.y>=10 && point.x+width<=innerWidth-10 && point.y+height<=innerHeight-10 &&
+        !obstacles.some(r=>collides(point.x,point.y,r)))
+      .sort((a,b)=>a.score-b.score)[0] || {x,y}
   }
 
   const handle = get('header')
@@ -199,19 +225,11 @@
     let top = (box === ask && fitsBelow) || anchor.top <= innerHeight - anchor.bottom
       ? below : anchor.top - height - 9
     let x = anchor.left + (anchor.width - width) / 2
-    const menu = box === ask && nativeMenu()
-    if (menu) {
-      if (menu.right + width + 16 <= innerWidth || menu.left >= width + 16) {
-        x = menu.right + width + 16 <= innerWidth ? menu.right + 6 : menu.left - width - 6
-        top = menu.top + (menu.height - height) / 2
-      } else {
-        top = menu.bottom + height + 8 <= innerHeight
-          ? menu.bottom + 6 : menu.top - height - 6
-      }
-    } else if (side !== undefined) {
+    if (side !== undefined) {
       x = side
       top = anchor.top - 48
     }
+    if (box === ask) ({x, y:top} = avoidNativeOverlap(x,top,width,height))
     box.style.top = clamp(top, innerHeight - height) + 'px'
     box.style.left = clamp(x, innerWidth - width) + 'px'
   }

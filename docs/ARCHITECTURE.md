@@ -33,3 +33,5 @@ src/models.js 的 syncModels 默认关闭。未来如启用同步，worker 处�
 - v1.0.1 的选区入口在选区附近搜索可见按钮。存在网页原生操作时优先让出左右空间，空间不足时移到操作控件上方或下方。固定站点 fixtures 通过拖选和边界框交集断言回归。
 
 - v1.0.2 在各站点专属回答选择器外，支持通用 assistant role、author、testid 与 assistant-message 属性作为回退。
+
+- v1.0.3 入口位置默认基于选区。nearbyControls 只收集选区邻近、可见、可交互控件并递归扫描开放式 Shadow DOM。avoidNativeOverlap 仅处理发生碰撞的控件，按屏幕内距离选择空位。

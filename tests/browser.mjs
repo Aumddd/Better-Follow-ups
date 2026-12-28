@@ -193,12 +193,12 @@ try {
     el.innerHTML='<p style="width:630px;margin:auto"><b>通货膨胀</b>和<i>购买力</i></p>'
     const rect=el.querySelector('b').getBoundingClientRect()
     const native=document.querySelector('body > button')
-    native.style.cssText='position:fixed;top:'+(rect.top-38)+'px;left:'+rect.left+'px;height:32px'
+    native.style.cssText='position:fixed;top:'+(rect.bottom+9)+'px;left:'+(rect.left+rect.width/2-48)+'px;width:96px;height:34px'
   })
   await select('b')
   const entry=await panel.locator('#ask').boundingBox()
   const native=await page.locator('body > button').boundingBox()
-  assert.ok(entry.x >= native.x+native.width && Math.abs(entry.y-native.y)<5)
+  assert.ok(entry.x >= native.x+native.width || entry.x+entry.width <= native.x || entry.y >= native.y+native.height || entry.y+entry.height <= native.y)
   await panel.locator('#ask').click()
   const side=await panel.locator('section').boundingBox()
   const prose=await page.locator('article p').boundingBox()

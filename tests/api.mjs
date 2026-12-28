@@ -448,6 +448,9 @@ try {
     }
     const word=platform.locator('b')
     const bounds=await word.boundingBox()
+    await platform.locator('button[aria-label="Explain this"]').evaluate((button,rect)=>{
+      button.style.cssText='position:fixed!important;z-index:2147483647!important;left:'+Math.max(8,rect.x+rect.width/2-48)+'px;top:'+(rect.y+rect.height+9)+'px;width:96px;height:34px'
+    },bounds)
     await platform.mouse.move(bounds.x+1,bounds.y+bounds.height/2)
     await platform.mouse.down()
     await platform.mouse.move(bounds.x+bounds.width-1,bounds.y+bounds.height/2,{steps:8})
@@ -455,6 +458,9 @@ try {
     await popup.locator('#ask').waitFor({state:'visible'})
     const askBounds=await popup.locator('#ask').boundingBox()
     const nativeBounds=await platform.locator('button[aria-label="Explain this"]').boundingBox()
+    const distance=Math.hypot(askBounds.x+askBounds.width/2-(bounds.x+bounds.width/2),
+      askBounds.y+askBounds.height/2-(bounds.y+bounds.height/2))
+    if(path.startsWith('www.kimi.com/')) assert.ok(distance<200,'Kimi entry should stay near selection')
     assert.ok(askBounds.x+askBounds.width<=nativeBounds.x || nativeBounds.x+nativeBounds.width<=askBounds.x ||
       askBounds.y+askBounds.height<=nativeBounds.y || nativeBounds.y+nativeBounds.height<=askBounds.y,
       path+' ask overlaps native action')

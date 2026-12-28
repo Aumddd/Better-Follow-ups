@@ -52,7 +52,7 @@ For a compatible Chat Completions endpoint, choose the custom option and supply 
 
 ## Compatibility
 
-Supports ChatGPT, Claude, Gemini, DeepSeek, Grok, Perplexity, Kimi, Doubao, Qianwen, Qwen, Tencent Yuanbao and Zhipu Qingyan. Regression tests drag-select text in 12 simulated site layouts and check button placement. Real signed-in pages may behave differently.
+Supports ChatGPT, Claude, Gemini, DeepSeek, Grok, Perplexity, Kimi, Doubao, Qianwen, Qwen, Tencent Yuanbao and Zhipu Qingyan. Regression tests drag-select text in 12 simulated site layouts, check overlap with native actions, and keep the entry close to the selection. Real signed-in pages may behave differently.
 
 Use the globe in settings to cycle through English, Japanese, Korean, Spanish, French, German, Portuguese, Russian, Traditional Chinese and Simplified Chinese.
 
