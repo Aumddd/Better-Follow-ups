@@ -11,7 +11,7 @@ Start with a small change that helps readers ask a question without losing their
 
 Optional live test `LIVE=1 node tests/live.mjs` sends an example question to ChatGPT in a temporary browser and saves screenshots under test-results. It is excluded from the default suite.
 
-For model changes, include official documentation, price comparisons and compatibility results. Increment the version in config/models.json. Keep endpoints and key links in the extension. Remote sync is disabled in v1.0.3. Publishing the repository does not enable it. See [Security](SECURITY.md) for private reports.
+For model changes, include official documentation, price comparisons and compatibility results. Increment the version in config/models.json. Keep endpoints and key links in the extension. Remote sync is disabled in v1.0.4. Publishing the repository does not enable it. See [Security](SECURITY.md) for private reports.
 
 <a id="zh-cn"></a>
 
@@ -26,4 +26,4 @@ For model changes, include official documentation, price comparisons and compati
 
 可选的 `LIVE=1 node tests/live.mjs` 会在临时浏览器向 ChatGPT 发送示例问题并将截图保存到 test-results。默认测试不执行它。
 
-调整模型需提供官方资料、费用对比及兼容性验证，并递增 config/models.json 版本。接口地址和密钥入口保留在插件内。v1.0.3 关闭远程同步，公开仓库不会自动开启。安全问题请见[安全说明](SECURITY.md#zh-cn)。
+调整模型需提供官方资料、费用对比及兼容性验证，并递增 config/models.json 版本。接口地址和密钥入口保留在插件内。v1.0.4 关闭远程同步，公开仓库不会自动开启。安全问题请见[安全说明](SECURITY.md#zh-cn)。

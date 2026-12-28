@@ -35,3 +35,5 @@ src/models.js 的 syncModels 默认关闭。未来如启用同步，worker 处�
 - v1.0.2 在各站点专属回答选择器外，支持通用 assistant role、author、testid 与 assistant-message 属性作为回退。
 
 - v1.0.3 入口位置默认基于选区。nearbyControls 只收集选区邻近、可见、可交互控件并递归扫描开放式 Shadow DOM。avoidNativeOverlap 仅处理发生碰撞的控件，按屏幕内距离选择空位。
+
+- v1.0.4 先将入口候选位置限制在视口内，再执行控件碰撞检查，保证检查结果对应最终可见坐标。视口边缘没有垂直空间时，比较选区左右的候选位。扫描网页控件时跳过插件自身的按钮，避免 Shadow DOM 控件被误识别为原生操作。

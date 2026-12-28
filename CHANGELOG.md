@@ -1,5 +1,13 @@
 # Release notes · 版本记录
 
+## v1.0.4 · Keep the entry close to the selection
+
+- Position checks now use the final on-screen coordinates, so viewport clamping cannot move the entry back over a native action. If there is no vertical space, the entry uses the nearest horizontal gap.
+- 修复屏幕边缘处的定位：避让判断现在按最终可见坐标计算，避免按钮先移出屏幕、再被边界限制压回原生工具栏上。上下空间不足时改用选区两侧的空位。
+- Regression fixtures assert proximity and no overlap across all 12 supported site URLs, including a selection at the top edge of the viewport. Fixtures are simulated; real signed-in pages still need user retesting.
+- 回归覆盖 12 个适配站点的模拟页面，检查入口靠近选区且不遮挡原生按钮，并加入视口顶部选区场景。模拟页面通过，真实登录页面仍需实测。
+
+
 ## v1.0.3 · Keep the entry beside the selection
 
 - Keep the Ask entry next to the selected text unless it actually overlaps a nearby native action. Check visible controls, including open shadow roots, and move to the nearest clear spot.

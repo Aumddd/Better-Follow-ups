@@ -123,13 +123,13 @@
     while (roots.length) {
       const root = roots.pop()
       for (const control of root.querySelectorAll('button,[role="button"],[role="menuitem"],[role="toolbar"],[class*="selection-toolbar" i]')) {
-        if (host.contains(control) || control.disabled || control.getAttribute('aria-hidden')==='true') continue
+        if (control===ask || control===panel || host.contains(control) || host.shadowRoot?.contains(control) || control.disabled || control.getAttribute('aria-hidden')==='true') continue
         const style = getComputedStyle(control)
         if (style.visibility==='hidden' || style.display==='none' || Number(style.opacity)===0) continue
         const r = control.getBoundingClientRect()
         if (r.width < 12 || r.height < 12 || r.bottom < 0 || r.top > innerHeight) continue
         if (r.right < anchor.left-100 || r.left > anchor.right+100 ||
-            r.bottom < anchor.top-100 || r.top > anchor.bottom+100) continue
+            r.bottom < anchor.top-180 || r.top > anchor.bottom+180) continue
         found.add(r)
       }
       for (const el of root.querySelectorAll('*')) if (el.shadowRoot) roots.push(el.shadowRoot)
@@ -146,10 +146,10 @@
     if (!controls.length) return {x,y}
     const candidates=[{x,y}]
     for (const r of controls) candidates.push(
-      {x:r.right+gap,y:anchor.top+(anchor.height-height)/2},
-      {x:r.left-width-gap,y:anchor.top+(anchor.height-height)/2},
-      {x:anchor.left+(anchor.width-width)/2,y:r.bottom+gap},
-      {x:anchor.left+(anchor.width-width)/2,y:r.top-height-gap}
+      {x:r.right+gap,y:clamp(anchor.top+(anchor.height-height)/2,innerHeight-height)},
+      {x:r.left-width-gap,y:clamp(anchor.top+(anchor.height-height)/2,innerHeight-height)},
+      {x:anchor.left+(anchor.width-width)/2,y:clamp(r.bottom+gap,innerHeight-height)},
+      {x:anchor.left+(anchor.width-width)/2,y:clamp(r.top-height-gap,innerHeight-height)}
     )
     const cx=anchor.left+anchor.width/2,cy=anchor.top+anchor.height/2
     return candidates.map(point=>({...point,score:Math.hypot(point.x+width/2-cx,point.y+height/2-cy)}))
@@ -229,7 +229,36 @@
       x = side
       top = anchor.top - 48
     }
-    if (box === ask) ({x, y:top} = avoidNativeOverlap(x,top,width,height))
+    if (box === ask) {
+      const controls=nearbyControls()
+      const vertical=controls.map(r=>({
+        r,
+        gap:r.top>=anchor.bottom-2?r.top-anchor.bottom:
+          r.bottom<=anchor.top+2?anchor.top-r.bottom:Infinity,
+        side:r.top>=anchor.bottom-2?'below':r.bottom<=anchor.top+2?'above':null
+      })).filter(item=>item.side && item.gap<=180)
+        .sort((a,b)=>a.gap-b.gap)[0]
+      if (vertical) top=vertical.side==='below'
+        ? anchor.top-height-8
+        : anchor.bottom+8
+      x=clamp(x,innerWidth-width)
+      top=clamp(top,innerHeight-height)
+      ;({x, y:top} = avoidNativeOverlap(x,top,width,height))
+      const collides=(left,upper,r)=>left<r.right+8 && left+width>r.left-8 &&
+        upper<r.bottom+8 && upper+height>r.top-8
+      const nearby=nearbyControls()
+      if (nearby.some(r=>collides(x,top,r))) {
+        const horizontalY=clamp(anchor.top+(anchor.height-height)/2,innerHeight-height)
+        const horizontal=[
+          {x:clamp(anchor.left-width-8,innerWidth-width),y:horizontalY},
+          {x:clamp(anchor.right+8,innerWidth-width),y:horizontalY}
+        ].sort((a,b)=>nearby.filter(r=>collides(a.x,a.y,r)).length-
+          nearby.filter(r=>collides(b.x,b.y,r)).length ||
+          Math.abs(a.x+width/2-(anchor.left+anchor.width/2))-
+          Math.abs(b.x+width/2-(anchor.left+anchor.width/2)))
+        ;({x,y:top}=horizontal[0])
+      }
+    }
     box.style.top = clamp(top, innerHeight - height) + 'px'
     box.style.left = clamp(x, innerWidth - width) + 'px'
   }

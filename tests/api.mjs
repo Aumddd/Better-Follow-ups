@@ -458,12 +458,15 @@ try {
     await popup.locator('#ask').waitFor({state:'visible'})
     const askBounds=await popup.locator('#ask').boundingBox()
     const nativeBounds=await platform.locator('button[aria-label="Explain this"]').boundingBox()
+    const verticalGap=askBounds.bottom<=bounds.y ? bounds.y-askBounds.bottom :
+      askBounds.y>=bounds.y+bounds.height ? askBounds.y-bounds.y-bounds.height : 0
+    assert.ok(verticalGap<60,path+' entry should sit next to the selection')
     const distance=Math.hypot(askBounds.x+askBounds.width/2-(bounds.x+bounds.width/2),
       askBounds.y+askBounds.height/2-(bounds.y+bounds.height/2))
     if(path.startsWith('www.kimi.com/')) assert.ok(distance<200,'Kimi entry should stay near selection')
     assert.ok(askBounds.x+askBounds.width<=nativeBounds.x || nativeBounds.x+nativeBounds.width<=askBounds.x ||
       askBounds.y+askBounds.height<=nativeBounds.y || nativeBounds.y+nativeBounds.height<=askBounds.y,
-      path+' ask overlaps native action')
+      path+' ask overlaps native action '+JSON.stringify({askBounds,nativeBounds,bounds}))
     await popup.locator('#ask').click()
     await popup.locator('section.dark').waitFor()
     await popup.getByText('example.org').waitFor()
