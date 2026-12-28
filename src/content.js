@@ -118,11 +118,18 @@
   chrome.runtime.sendMessage({type:'mode'}).then(r=>translate(r.locale)).catch(()=>{})
 
   function nativeMenu() {
-    for (const button of document.querySelectorAll('button,[role="button"]')) {
-      if (!/^((?:询问|问问|Ask)\s*(?:ChatGPT|DeepSeek|豆包|Kimi|Gemini|Claude|通义千问|千问|Qwen|元宝|Grok|智谱清言|Perplexity)|引用|引用回复|Quote|Reply|Explain|解释)$/i.test((button.ariaLabel || button.textContent).trim())) continue
-      const r = button.getBoundingClientRect()
-      if (r.width && Math.abs(r.bottom - anchor.top) < 85 && r.right >= anchor.left - 60 && r.left <= anchor.right + 60) return r
+    const candidates = []
+    for (const control of document.querySelectorAll('button,[role="button"],[role="menuitem"]')) {
+      if (host.contains(control) || control.disabled || control.getAttribute('aria-hidden')==='true') continue
+      const style = getComputedStyle(control)
+      if (style.visibility==='hidden' || style.display==='none' || Number(style.opacity)===0) continue
+      const r = control.getBoundingClientRect()
+      if (r.width < 16 || r.height < 16 || r.bottom < 0 || r.top > innerHeight) continue
+      const vertical = Math.min(Math.abs(r.bottom-anchor.top),Math.abs(anchor.bottom-r.top))
+      const horizontal = r.right >= anchor.left-80 && r.left <= anchor.right+80
+      if (vertical <= 92 && horizontal) candidates.push({r,score:vertical+Math.max(0,anchor.left-r.right,r.left-anchor.right)*.15})
     }
+    return candidates.sort((a,b)=>a.score-b.score)[0]?.r
   }
 
   const handle = get('header')
@@ -193,9 +200,14 @@
       ? below : anchor.top - height - 9
     let x = anchor.left + (anchor.width - width) / 2
     const menu = box === ask && nativeMenu()
-    if (menu && (menu.right + width + 16 <= innerWidth || menu.left >= width + 16)) {
-      x = menu.right + width + 16 <= innerWidth ? menu.right + 6 : menu.left - width - 6
-      top = menu.top + (menu.height - height) / 2
+    if (menu) {
+      if (menu.right + width + 16 <= innerWidth || menu.left >= width + 16) {
+        x = menu.right + width + 16 <= innerWidth ? menu.right + 6 : menu.left - width - 6
+        top = menu.top + (menu.height - height) / 2
+      } else {
+        top = menu.bottom + height + 8 <= innerHeight
+          ? menu.bottom + 6 : menu.top - height - 6
+      }
     } else if (side !== undefined) {
       x = side
       top = anchor.top - 48

@@ -436,7 +436,7 @@ try {
   for(const [path,reply,user] of sites){
     const body='<meta charset="utf-8"><body data-theme="dark"><main>'+
       user.replace('USER',reply.replace('TEXT','<i>用户文字</i>'))+
-      reply.replace('TEXT','附近上下文<b>梯度下降</b>')+
+      reply.replace('TEXT','附近上下文<b>gradient descent</b><button aria-label="Explain this">Explain</button>')+
       '<div contenteditable="true">私密草稿</div></main>'
     await platform.route('**/*',route=>route.fulfill({contentType:'text/html',body}),{times:1})
     await platform.goto('https://'+path)
@@ -446,7 +446,18 @@ try {
       await platform.waitForTimeout(130)
       assert.equal(await popup.count(),0,path)
     }
-    await selectText('b')
+    const word=platform.locator('b')
+    const bounds=await word.boundingBox()
+    await platform.mouse.move(bounds.x+1,bounds.y+bounds.height/2)
+    await platform.mouse.down()
+    await platform.mouse.move(bounds.x+bounds.width-1,bounds.y+bounds.height/2,{steps:8})
+    await platform.mouse.up()
+    await popup.locator('#ask').waitFor({state:'visible'})
+    const askBounds=await popup.locator('#ask').boundingBox()
+    const nativeBounds=await platform.locator('button[aria-label="Explain this"]').boundingBox()
+    assert.ok(askBounds.x+askBounds.width<=nativeBounds.x || nativeBounds.x+nativeBounds.width<=askBounds.x ||
+      askBounds.y+askBounds.height<=nativeBounds.y || nativeBounds.y+nativeBounds.height<=askBounds.y,
+      path+' ask overlaps native action')
     await popup.locator('#ask').click()
     await popup.locator('section.dark').waitFor()
     await popup.getByText('example.org').waitFor()

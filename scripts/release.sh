@@ -12,7 +12,6 @@ check_tree() {
 }
 check_tree
 [[ "$(git remote get-url origin)" == "https://github.com/$repo.git" ]]
-[[ "$(gh repo view "$repo" --json visibility --jq .visibility)" == PRIVATE ]]
 version=$(node -e '
 const v=require("./src/manifest.json").version
 if(!/^\d+\.\d+\.\d+$/.test(v) || require("./package.json").version!==v || require("./package-lock.json").version!==v) process.exit(1)

@@ -1,4 +1,4 @@
-// Enable in a public build only. The private build never contacts GitHub.
+// Remote catalog updates are disabled in this release.
 const syncModels = false
 const catalogURL = 'https://raw.githubusercontent.com/Aumddd/Better-Interjections/main/config/models.json'
 const bundledVersion = 1

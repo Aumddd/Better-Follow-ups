@@ -1,4 +1,4 @@
-# 0.9.2 实际架构
+# 1.0.0 技术架构
 
 - src/manifest.json 仅匹配 ChatGPT、DeepSeek、豆包、Kimi、Gemini、Claude、千问（含 Qwen）、元宝、Grok、智谱清言和 Perplexity 的指定 HTTPS 顶层页面。设置弹窗和后台工作线程共享 api.js。storage 权限保存本地配置，HTTPS 主机权限按需申请。
 - content.js 等待选区稳定 65 毫秒，按 Range 的首尾校验同一条回答。支持 data-message-author-role、data-message-role 的 assistant 值和 data-assistant-markdown-root。也会检查 data-turn、分离的发言标题和 Markdown 正文。无法确定发言者时，在对话页面回退到局部段落或选区所在元素，跳过可识别的用户消息和编辑区。依赖站点 DOM，改版时先核查这些标记。
@@ -28,4 +28,6 @@
 
 ## 模型目录
 
-src/models.js 的 syncModels 默认关闭。公开版开启后，worker 处理请求时异步检查固定 GitHub Raw 地址，间隔至少 24 小时，超时 5 秒，上限 4096 字节。只接受完整的三家预设、严格字段和递增版本号。storage.local 单独保存 catalog 和 lastCheck，读取缓存时重新校验。设置页打开时和后台每次请求时解析模型，保留配置 ID 和历史。内置版本由 bundledVersion 标记，接口及密钥入口固定在 api.js。
+src/models.js 的 syncModels 默认关闭。未来如启用同步，worker 处理请求时异步检查固定 GitHub Raw 地址，间隔至少 24 小时，超时 5 秒，上限 4096 字节。只接受完整的三家预设、严格字段和递增版本号。storage.local 单独保存 catalog 和 lastCheck，读取缓存时重新校验。设置页打开时和后台每次请求时解析模型，保留配置 ID 和历史。内置版本由 bundledVersion 标记，接口及密钥入口固定在 api.js。
+
+- v1.0.1 的选区入口在选区附近搜索可见按钮。存在网页原生操作时优先让出左右空间，空间不足时移到操作控件上方或下方。固定站点 fixtures 通过拖选和边界框交集断言回归。

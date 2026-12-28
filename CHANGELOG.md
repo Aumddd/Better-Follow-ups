@@ -1,136 +1,18 @@
-# 版本记录
+# Release notes · 版本记录
 
-## v0.9.6 · Better Interjections
+## v1.0.1 · Selection and layout compatibility
 
-- The extension name stays in English across all languages. Repository links now point to Aumddd/Better-Interjections.
-- 扩展名称统一显示英文，界面语言仍可切换。更新仓库链接，继续保持私有。
+- Reworked the selection entry positioning to avoid nearby native AI actions. Regression fixtures now drag-select text across 12 supported site layouts and check for button overlap.
+- 重新整理选区入口定位，避开周围 AI 网页自带的操作按钮。新增 12 种站点结构的鼠标拖选和按钮重叠回归。
+- Site fixtures are simulated. Signed-in site layouts can still differ.
+- 站点页面为模拟结构，真实登录页面可能不同。
 
-## v0.9.5 · Better Interjections · 更好的插嘴
+## v1.0.0 · Better Interjections
 
-- Renamed the extension, settings and release archive. Existing settings and permissions are unchanged.
-- 中文统一为「更好的插嘴」，英文为 Better Interjections。沿用原仓库地址，配置和权限不变。
+- Select text in an AI reply to start a side conversation. Ask nested questions and return to your reading position.
+- Try the local demo or connect your own API. Supports streaming, Markdown, math, 11 chat platforms and 10 interface languages.
+- Download Better-Interjections-1.0.0.zip, unzip it, then use Developer mode → Load unpacked in Chrome extensions. Refresh your chat tabs.
 
-## v0.9.4 · Open-source preparation / 开源准备
-
-- English README with a Simplified Chinese switch, bilingual privacy, security and contribution guides.
-- 英文首页与简体中文互切，补充双语隐私、安全与贡献说明。安装包附 MIT 许可证与第三方声明。
-- Repository remains private. Remote model sync stays off. 仓库保持私有，远程同步保持关闭。
-
-## v0.9.3 · 模型配置
-
-- 加入模型配置表、版本校验、后台检查与失败回退。私有版关闭远程请求，默认模型不变。
-- 更新仅适用于预设模型，保留自定义配置和进行中的请求。没有新增权限或设置项。
-
-## v0.9.2 · 服务商预设
-
-- 中国大陆时区默认推荐 DeepSeek，其他地区推荐 Gemini。设置右上角可切换 OpenAI 或自定义接口。
-- 预填模型和地址，密钥链接随服务商切换。保存预设时检查模型信息，原配置保留到验证成功。无密钥仍可模拟。
-- 地区判断在本地完成，服务商选择独立于界面语言。
-
-## v0.9.1 · 本地化与日常演示
-
-- Chrome 扩展名称和简介随浏览器语言显示。插件内的语言选择同步应用到模型指令、上下文字段、测试请求与模拟回答。
-- 调整十种语言的快捷提问、设置与状态提示。模拟模式改用通货膨胀和购买力，以日常购物举例。
-
-## v0.9.0 · 十种界面语言
-
-- 设置底部一个地球按钮循环切换语言，首次跟随浏览器，手动选择自动保存在本机。
-- 已打开的追问浮窗同步更新。保留问题草稿、已输入的密钥和原有消息。
-- 后续模型请求使用选定的默认回答语言，无额外翻译请求。
-
-## v0.8.0 · 新增五个平台
-
-- 初步适配千问（含 Qwen）、腾讯元宝、Grok、智谱清言与 Perplexity。更新时请确认 Chrome 的新增网站访问权限。
-- 追问继续共用现有 API 配置。启用 API 后，提交时会把选文、附近内容与当前支线近期历史发送给选定服务。
-- 全部 11 个平台通过固定页面回归。真实账号下的回答结构和菜单仍待验证。
-
-## v0.7.1 · DeepSeek 虚线点击
-
-兼容消息容器拦截点击的情况，扩大虚线下沿点击范围，保留双击选词。
-
-## v0.7.0 · 多平台追问
-
-- 新增 DeepSeek、豆包、Kimi、Gemini、Claude 网页端初版适配，保留 ChatGPT。
-- 六个平台共用插件中的 API 设置。提交后选文及局部上下文发往所选服务。
-- 更新时 Chrome 可能要求确认新增网站权限。新增站点已通过固定页面测试，登录后的实际回答仍需验证。
-
-## v0.6.1 · 生成中预写与断流保留
-
-- 生成时可以提前写下一问，结束后手动发送。断流保留已收到的回答和新草稿。
-- 流式更新复用未变化的开头段落，结束时保留已渲染的回答。
-- 支持 math 围栏公式和部分单侧带空格的行内公式。
-
-## v0.6.0 · 多层追问与停止生成
-
-- 在支线里单击虚线，回到对应的子支线。逐层返回时恢复草稿、正文滚动位置和代码、表格、公式的横向位置。
-- 生成时点击发送位置的方块停止当前请求。保留收到的文字，尚无正文则恢复问题。
-- 改善中文与英文引号混排时的加粗，以及带空格的行内公式显示。
-
-## v0.5.4 · 中文 Markdown 加粗
-
-修复中文引号、括号等标点紧邻汉字时双星号直接显示的问题。保留代码、转义星号和未闭合标记的原文。
-
-## v0.5.3 · 公式命令显示修复
-
-兼容部分反斜杠重复或缺失的数学命令。保留标准公式、代码和矩阵换行，继续支持长公式横向滚动。
-
-## v0.5.2 · 公式显示修复
-
-消除公式右侧多余的竖向滚动条，为上下标留出空间，保留长公式的横向滚动。
-
-## v0.5.1 · 单击虚线开关浮窗
-
-再次单击同一处虚线即可收起浮窗。重开时保留当前追问层级和草稿。拖选、双击选词和复制沿用浏览器原有操作。
-
-## v0.5.0 · 流式回答、嵌套追问与 API 验证
-
-- 支持边生成边阅读，普通 JSON 回答仍可显示。断流后保留问题。
-- 在已完成的回答中继续选词，点击追问进入下一层，用箭头逐层返回。刷新页面清空全部支线。
-- 在工具栏设置中测试已保存的 API。每次仅发送「只回复 OK」，可能产生少量费用。
-
-## v0.4.1 · 精简追问栏
-
-移除追问浮窗中的 API 设置按钮。保留模型提示、收起按钮和标题栏拖动。需要配置密钥时，从 Chrome 工具栏打开 WaitWhat。
-
-## v0.4.0 · Markdown 与数学公式
-
-- 支线回答支持标题、强调、列表、引用、表格、代码块、链接与常用 LaTeX 数学公式。
-- 长回答从开头阅读，宽表格和代码块可横向滚动。保留原有划词方式。
-- 模拟模式选中「梯度下降」，提问「写出更新公式」即可体验。回答仍在完整返回后展示。
-
-## v0.3.1 · API 快捷入口
-
-- 点击追问浮窗的「API 设置」打开独立设置页，原支线草稿保留。
-- 设置页的「获取 DeepSeek API Key ↗」直接打开官方密钥管理页，无需新增权限。请勿将密钥粘贴到聊天框。
-
-## v0.3.0 · 自带 API Key
-
-- 点击插件图标配置 DeepSeek Flash，或填写自定义兼容接口。移除密钥可恢复模拟。
-- 增加发送状态、失败保留问题、不同配置隔离历史。API 请求可能产生费用。
-
-## v0.2.1 · 本地体验版
-
-支持拖动追问标题栏，双击恢复自动定位。同页重开支线保留手动位置。
-
-## v0.2.0 · 本地体验版
-
-- 追问按钮优先和原生菜单并排，浮窗优先使用正文侧边空白。
-- 新支线提供「解释一下」「举个例子」。收起后点击虚线恢复问答和草稿。
-- 仍使用本地模拟，刷新和切换对话会清空记录。
-
-## v0.1.2 · 本地候选版
-
-- 扩展对话正文识别范围，支持独立的发言标题和缺少角色标记的段落。
-- 滚动后按选区重新定位入口，保留 ChatGPT 原生菜单。
-- 晓奏已确认登录页选词入口恢复。
-
-## v0.1.0 · 2026-12-23
-
-首个 Chrome 交互原型，适配 ChatGPT 网页端。
-
-- 拖选回答中的文字，在选区附近打开独立追问浮窗。
-- 支持本地模拟的多轮问答、基础深浅配色和浮窗内滚动。
-- 关闭支线时清空临时记录，保留主线草稿和阅读位置。
-- 添加固定页面回归测试和可选的在线验证脚本。
-
-当前仅提供预设讲解。真实模型、关闭后恢复和嵌套追问尚未实现。
+- 选中 AI 回答中的文字即可原地追问，支持多层追问和返回原文。
+- 支持本地演示、自带 API、流式回答、Markdown 和公式。适配 11 个平台及 10 种界面语言。
+- 采用 MIT 许可证。默认使用本地演示，接入 API 后服务商可能收费。
