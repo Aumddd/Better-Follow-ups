@@ -122,7 +122,7 @@ try {
   for(const code of ['en','ja','ko','es','fr','de','pt','ru','zh-TW','zh-CN']){
     await settings.click('#language')
     await settings.waitForFunction(code=>document.documentElement.lang===code,code)
-    assert.equal(await settings.textContent('#brand'),'Better Interjections')
+    assert.equal(await settings.textContent('#brand'),'Better Follow-ups')
     assert.ok(await settings.evaluate(()=>document.body.scrollWidth<=document.body.offsetWidth))
     await page.waitForFunction(code=>document.querySelector('waitwhat-panel')?.lang===code,code)
     assert.equal(await settings.inputValue('#key'),'unsaved-test')

@@ -1,6 +1,6 @@
 // Remote catalog updates are disabled in this release.
 const syncModels = false
-const catalogURL = 'https://raw.githubusercontent.com/Aumddd/Better-Interjections/main/config/models.json'
+const catalogURL = 'https://raw.githubusercontent.com/Aumddd/Better-Follow-ups/main/config/models.json'
 const bundledVersion = 1
 const labels = {deepseek:'DeepSeek Flash',gemini:'Gemini Flash-Lite',openai:'GPT-4.1 mini'}
 

@@ -10,11 +10,14 @@ for (const file of ['README.md','README.zh-CN.md','PRIVACY.md','SECURITY.md','CO
     .map(token=>token.attrGet('href') || token.attrGet('src')).filter(Boolean)
   links.push(...Array.from(source.matchAll(/<img src="([^"]+)"/g),m=>m[1]))
   if (file.startsWith('README')) {
-    const lang=file==='README.md'?'en':'zh-CN'
+    const langs=file==='README.md'?['zh-CN','en']:['zh-CN']
     assert.deepEqual(links.filter(url=>url.startsWith('docs/images/')),
-      ['demo','settings'].map(name=>'docs/images/'+name+'-'+lang+'.png'))
+      [...langs.map(lang=>'docs/images/ask-'+lang+'.gif'),...langs.map(lang=>'docs/images/settings-'+lang+'.png')])
+    if(file==='README.md') {
+      assert.ok(links.includes('README.zh-CN.md'))
+      assert.ok(source.includes(read('README.zh-CN.md').split('\n').slice(4).join('\n').trim()))
+    } else assert.equal(links[0],'README.md')
   }
-  if (file.startsWith('README')) assert.equal(links[0],file==='README.md'?'README.zh-CN.md':'README.md')
   for (const url of links) {
     if (url.startsWith('https://')) continue
     const [path,anchor]=url.split('#')

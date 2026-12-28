@@ -21,7 +21,7 @@ for(const code of lang.codes){
   const copy=lang.copy
   for(const folder of code==='pt'?['pt_BR','pt_PT']:[code.replace('-','_')]){
     const meta=JSON.parse(read('_locales/'+folder+'/messages.json'))
-    assert.equal(meta.name.message,'Better Interjections')
+    assert.equal(meta.name.message,'Better Follow-ups')
     assert.ok(meta.description.message.length>20 && meta.description.message.length<=132)
   }
   const reply=(quote,text)=>sandbox.mockReply({quote,history:[{text}]})

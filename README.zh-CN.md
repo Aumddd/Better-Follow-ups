@@ -1,21 +1,23 @@
-# 更好的插嘴
+# 更好的追问
 
 [English](README.md) · **简体中文**
 
-读到一半，想问清一个词，又不想把主对话带偏？在 AI 回答里选中文字，点**追问**，就能在原文旁边聊几句。收起浮窗，接着往下读。主对话里没发出去的草稿也还在。
+**读到一半，遇到没看懂的词？** 选中它，点「追问」。看完解释，收起浮窗，从刚才那一行继续读。主对话和没发出去的草稿都还在。
 
-[下载 Chrome 扩展](https://github.com/Aumddd/Better-Interjections/releases/latest) · [隐私说明](PRIVACY.md#zh-cn) · [更新记录](CHANGELOG.md)
+[下载 Chrome 扩展](https://github.com/Aumddd/Better-Follow-ups/releases/latest) · [隐私说明](PRIVACY.md#zh-cn) · [更新记录](CHANGELOG.md)
 
-![读到涨薪与物价的关系时，选中「通货膨胀」，在浮窗里追问含义和生活中的例子。](docs/images/demo-zh-CN.png)
+![读到涨薪与物价的关系时，选中「通货膨胀」，在浮窗里追问含义和生活中的例子。](docs/images/ask-zh-CN.gif)
 
 *上图是扩展在示例对话中的实际效果，使用本地模拟回答。*
 
+你可以在读 ChatGPT 回答时请 DeepSeek 解释一句话。解释里又遇到生词，也可以选中它继续追问，再逐层返回。真实回答需要自己的 API 密钥。
+
 ## 第一次安装
 
-1. 打开[最新版本](https://github.com/Aumddd/Better-Interjections/releases/latest)，在 **Assets** 里下载 `Better-Interjections-*.zip`，解压到一个长期保留的文件夹。
+1. 打开[最新版本](https://github.com/Aumddd/Better-Follow-ups/releases/latest)，在 **Assets** 里下载 `Better-Follow-ups-*.zip`，解压到一个长期保留的文件夹。
 2. 在 Chrome 地址栏打开 `chrome://extensions/`，开启右上角的「开发者模式」。
 3. 点击「加载已解压的扩展程序」，选中直接包含 `manifest.json` 的文件夹。如果下载的是 **Source code**，选解压后的 **src** 文件夹。
-4. 刷新已经打开的 AI 对话网页。工具栏里的扩展名称是 **Better Interjections**。
+4. 刷新已经打开的 AI 对话网页。工具栏里的扩展名称是 **Better Follow-ups**。
 
 ## 先试一遍，不用填密钥
 
@@ -33,7 +35,7 @@
 
 <img src="docs/images/settings-zh-CN.png" width="320" alt="中文设置页，已选 DeepSeek，可直接获取密钥并验证保存">
 
-1. 点击 Chrome 工具栏里的 **Better Interjections**，在右上角选服务商。中国大陆时区默认推荐 DeepSeek，其他时区优先推荐 Gemini，可以手动切换。
+1. 点击 Chrome 工具栏里的 **Better Follow-ups**，在右上角选服务商。中国大陆时区默认推荐 DeepSeek，其他时区优先推荐 Gemini，可以手动切换。
 2. 点击「获取 API Key」前往官网。拿到密钥后重新打开扩展，粘贴密钥。
 3. 点「验证并保存」，按提示允许访问对应接口。预设里的地址和模型已经填好。
 

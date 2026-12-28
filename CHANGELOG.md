@@ -1,5 +1,10 @@
 # Release notes · 版本记录
 
+## v1.0.5 · Better Follow-ups
+
+- Better Interjections is now Better Follow-ups. The README includes an inline language switch and recorded demos.
+- 「更好的插嘴」更名为「更好的追问」。首页支持中英文页内切换，并加入操作动图。
+
 ## v1.0.4 · Keep the entry close to the selection
 
 - Position checks now use the final on-screen coordinates, so viewport clamping cannot move the entry back over a native action. If there is no vertical space, the entry uses the nearest horizontal gap.
