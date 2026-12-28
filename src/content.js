@@ -92,7 +92,7 @@
   const get = selector => root.querySelector(selector)
   const ask = get('#ask'), panel = get('section'), input = get('textarea')
   const log = get('#log'), send = get('#send')
-  const assistant = '[data-message-author-role="assistant"],[data-message-role="assistant"],[data-assistant-markdown-root]'
+  const assistant = '[data-message-author-role="assistant"],[data-message-role="assistant"],[data-assistant-markdown-root],[data-author="assistant" i],[data-role="assistant" i],[data-testid*="assistant" i],[class*="assistant-message" i]'
   const saved = new Set()
   const ports = new Set()
   let branch, anchor, timer, retry, dragging = false

@@ -1,5 +1,12 @@
 # Release notes · 版本记录
 
+## v1.0.2 · Semantic answer detection
+
+- Added fallback detection for common semantic assistant role and test attributes when site-specific class names change.
+- 补充常见 AI 回答语义属性识别，站点 class 改名时仍可定位回答。
+- Verified using simulated fixtures across all supported hosts. Real signed-in layouts still need user-page feedback.
+- 已用全部适配站点的模拟结构回归。真实登录页面仍需根据反馈复核。
+
 ## v1.0.1 · Selection and layout compatibility
 
 - Reworked the selection entry positioning to avoid nearby native AI actions. Regression fixtures now drag-select text across 12 supported site layouts and check for button overlap.

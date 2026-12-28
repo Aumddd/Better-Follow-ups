@@ -31,3 +31,5 @@
 src/models.js 的 syncModels 默认关闭。未来如启用同步，worker 处理请求时异步检查固定 GitHub Raw 地址，间隔至少 24 小时，超时 5 秒，上限 4096 字节。只接受完整的三家预设、严格字段和递增版本号。storage.local 单独保存 catalog 和 lastCheck，读取缓存时重新校验。设置页打开时和后台每次请求时解析模型，保留配置 ID 和历史。内置版本由 bundledVersion 标记，接口及密钥入口固定在 api.js。
 
 - v1.0.1 的选区入口在选区附近搜索可见按钮。存在网页原生操作时优先让出左右空间，空间不足时移到操作控件上方或下方。固定站点 fixtures 通过拖选和边界框交集断言回归。
+
+- v1.0.2 在各站点专属回答选择器外，支持通用 assistant role、author、testid 与 assistant-message 属性作为回退。

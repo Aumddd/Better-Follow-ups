@@ -496,6 +496,27 @@ try {
     console.log('PASS fixture',path)
   }
   assert.equal(await worker.evaluate(()=>siteCalls.length),sites.length)
+  for (const [path] of sites) {
+    await platform.route('**/*',route=>route.fulfill({contentType:'text/html',body:`
+      <meta charset="utf-8"><body data-theme="dark"><main>
+        <section data-author="user">my message</section>
+        <section data-testid="assistant-turn"><div>Answer with <b>semantic fallback</b></div>
+          <button aria-label="Explain this">Explain</button>
+        </section>
+      </main>`}),{times:1})
+    await platform.goto('https://'+path)
+    const word=platform.locator('b')
+    const bounds=await word.boundingBox()
+    await platform.mouse.move(bounds.x+1,bounds.y+bounds.height/2)
+    await platform.mouse.down()
+    await platform.mouse.move(bounds.x+bounds.width-1,bounds.y+bounds.height/2,{steps:6})
+    await platform.mouse.up()
+    await popup.locator('#ask').waitFor({state:'visible'})
+    await popup.locator('#ask').click()
+    await popup.locator('section.dark').waitFor()
+    await popup.locator('#close').click()
+  }
+  console.log('PASS semantic assistant fallback on all supported hosts')
   await platform.close()
   await worker.evaluate(()=>chrome.storage.local.set({language:'zh-CN'}))
   await settings.reload()
