@@ -76,6 +76,8 @@
 
 ## 维护与使用许可
 
+本项目在 GPT-6.3 Astra 的协助下开发完成。
+
 这是一个按需维护的个人项目，没有固定更新计划。网站改版可能导致划词失效。反馈时请注明网站、Chrome 版本和用示例文字复现的步骤，避免附上密钥或私人对话。
 
 项目采用 [MIT 许可证](LICENSE)，允许商用。分发副本或实质性部分时，请保留版权和许可声明。原版权声明沿用项目旧名 WaitWhat。渲染组件另有[第三方声明](src/THIRD_PARTY.txt)。
@@ -166,6 +168,8 @@ Verification checks access to model information. It cannot confirm available cre
 </details>
 
 ## Maintenance and reuse
+
+This project was developed with assistance from GPT-6.3 Astra.
 
 This is a personal project with no scheduled releases. Site changes may break text selection. If you report a problem, include the site, Chrome version and steps using sample text. Leave out keys and private conversations.
 

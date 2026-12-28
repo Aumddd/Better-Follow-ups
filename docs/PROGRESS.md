@@ -23,3 +23,5 @@
 - 1.0.5 更名为 Better Follow-ups（更好的追问），同步调整扩展名称、仓库引用、安装包和中英文文档。
 
 GitHub 仓库已更名为 Aumddd/Better-Follow-ups，保持公开。已更新简介及 12 个 Topics。npm test 通过，覆盖 Chromium 中 12 个模拟页面，未登录实际站点。
+
+- 已统一 v0.1.0 至 v1.0.5 共 30 个版本的双语更新记录，核对 GitHub Releases、已有附件及最新版指向。两份 README 已补充 GPT-6.3 Astra 协助开发说明。

@@ -19,8 +19,9 @@ console.log(v)')
 tag="v$version"
 sha=$(git rev-parse HEAD)
 zip="Better-Follow-ups-$version.zip"
+title=$(awk -v tag="$tag" '/^## / && $2==tag {print substr($0,4);exit}' CHANGELOG.md)
 notes=$(awk -v tag="$tag" '/^## / {if (found) exit; found=($2==tag);next} found {print}' CHANGELOG.md)
-[[ -n "$notes" ]]
+[[ -n "$title" && "$notes" == *'**English**'* && "$notes" == *'**简体中文**'* ]]
 node tests/docs.mjs
 node scripts/build-formatter.mjs
 node tests/models.mjs
@@ -37,9 +38,11 @@ else
   git tag "$tag" "$sha"
 fi
 git push --atomic origin main "refs/tags/$tag"
-gh release create "$tag" "$zip" --repo "$repo" --verify-tag --title "$tag · Better Follow-ups · 更好的追问" --notes "$notes
+gh release create "$tag" "$zip" --repo "$repo" --verify-tag --title "$title" --notes "$notes
 
-下载 ${zip}，解压后在 Chrome 扩展管理页加载含 manifest.json 的文件夹，再刷新对应的 AI 对话网页。"
+Unzip \`${zip}\`, load the unpacked folder in Chrome Developer mode and refresh your chat tabs.
+
+解压 \`${zip}\`，在 Chrome 扩展管理页开启开发者模式，加载含 manifest.json 的文件夹，再刷新对话页面。"
 for ref in refs/heads/main "refs/tags/$tag"; do
   [[ "$(git ls-remote origin "$ref" | cut -f1)" == "$sha" ]]
 done
