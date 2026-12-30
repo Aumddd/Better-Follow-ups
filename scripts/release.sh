@@ -30,7 +30,7 @@ node tests/browser.mjs
 node tests/api.mjs
 check_tree
 [[ "$(git rev-parse HEAD)" == "$sha" ]]
-git archive --format=zip --output="$zip" HEAD:src LICENSE _locales manifest.json i18n.js marks.css mock.js formatter.js THIRD_PARTY.txt content.js worker.js models.js api.js settings.js settings.html
+git archive --format=zip --output="$zip" HEAD:src LICENSE _locales icons manifest.json i18n.js marks.css mock.js formatter.js THIRD_PARTY.txt content.js worker.js models.js api.js settings.js settings.html
 unzip -tq "$zip"
 if git show-ref --verify --quiet "refs/tags/$tag"; then
   [[ "$(git rev-parse "refs/tags/$tag")" == "$sha" ]]

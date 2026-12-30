@@ -25,3 +25,5 @@
 GitHub 仓库已更名为 Aumddd/Better-Follow-ups，保持公开。已更新简介及 12 个 Topics。npm test 通过，覆盖 Chromium 中 12 个模拟页面，未登录实际站点。
 
 - 已统一 v0.1.0 至 v1.0.5 共 30 个版本的双语更新记录，核对 GitHub Releases、已有附件及最新版指向。两份 README 已补充 GPT-6.3 Astra 协助开发说明。
+
+- 已接入 16、32、48、128 像素的主线分支箭头图标。运行 node scripts/icons.mjs 可重建。Chromium 模拟页面回归通过，尚未在用户工具栏目测。

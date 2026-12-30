@@ -17,3 +17,5 @@
 - 核对更名后的仓库链接及新版本安装包，历史版本保留原名。
 
 - 后续发布使用 CHANGELOG.md 中的双语标题及正文，发布前检查 English 与简体中文两段。
+
+- GitHub Social preview 尚待上传 docs/images/social-preview.png。
