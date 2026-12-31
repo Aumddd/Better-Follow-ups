@@ -1,16 +1,18 @@
-# 更好的追问
+# <img src="src/icons/48.png" width="32" alt=""> 更好的追问
 
 [English](README.md) · **简体中文**
 
-**读到一半，遇到没看懂的词？** 选中它，点「追问」。看完解释，收起浮窗，从刚才那一行继续读。主对话和没发出去的草稿都还在。
+**读 ChatGPT 的回答时，遇到没看懂的词？** 选中它，点「追问」，就能在原文旁边问清楚。收起浮窗，接着读刚才那一行。主对话和草稿都留在原处。
+
+本地演示无需密钥。真实回答需要自备 API 密钥，服务商可能收费。
 
 [下载 Chrome 扩展](https://github.com/Aumddd/Better-Follow-ups/releases/latest) · [隐私说明](PRIVACY.md#zh-cn) · [更新记录](CHANGELOG.md)
 
 ![读到涨薪与物价的关系时，选中「通货膨胀」，在浮窗里追问含义和生活中的例子。](docs/images/ask-zh-CN.gif)
 
-*上图是扩展在示例对话中的实际效果，使用本地模拟回答。*
+本地演示 · [查看静态截图](docs/images/demo-zh-CN.png)
 
-你可以在读 ChatGPT 回答时请 DeepSeek 解释一句话。解释里又遇到生词，也可以选中它继续追问，再逐层返回。真实回答需要自己的 API 密钥。
+你可以在读 ChatGPT 回答时请 DeepSeek 解释一句话。解释里又遇到生词，也可以选中它继续追问，再逐层返回。
 
 ## 第一次安装
 
