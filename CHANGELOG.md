@@ -1,5 +1,10 @@
 # Release notes · 版本记录
 
+## v1.0.6 · Branch arrow icon · 分支箭头图标
+
+- **English** — A new branch arrow replaces the default letter in the Chrome toolbar and extension manager. Four sizes are bundled.
+- **简体中文** — Chrome 工具栏和扩展管理页使用新的分支箭头图标，内置四种尺寸。
+
 ## v1.0.5 · Better Follow-ups · 更好的追问
 
 - **English** — Rename Better Interjections to Better Follow-ups. Switch README languages in place and watch recorded demos.
